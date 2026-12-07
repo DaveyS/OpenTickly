@@ -1,3 +1,4 @@
+import { withoutHiddenNavItems } from "../../custom/hidden-nav.ts";
 import type { SessionBootstrapViewModel } from "../../entities/session/session-bootstrap.ts";
 import {
   buildOverviewPath,
@@ -22,7 +23,7 @@ export function shellNavigationItems(
   session: SessionBootstrapViewModel,
   t: (key: string) => string,
 ): ShellNavigationSection[] {
-  return [
+  return withoutHiddenNavItems([
     {
       title: t("navigation:track"),
       items: [
@@ -133,5 +134,5 @@ export function shellNavigationItems(
           : []),
       ],
     },
-  ];
+  ]);
 }
