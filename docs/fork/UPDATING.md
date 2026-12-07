@@ -18,7 +18,7 @@ Read upstream's `CHANGELOG.md` between the two tags:
 cd ~/Development/OpenTickly && git diff OLD_TAG NEW_TAG -- CHANGELOG.md
 ```
 
-If upstream now ships typed durations or a way to hide sidebar items, drop our commit for it (`git rebase -i` is not available to Claude Code, so use `git rebase --onto` around that commit, or revert it) instead of resolving conflicts.
+If upstream now ships typed durations, a way to hide sidebar items or its own manual mode toggle, drop our commit for it (`git rebase -i` is not available to Claude Code, so use `git rebase --onto` around that commit, or revert it) instead of resolving conflicts.
 
 ## 3. Rebase our commits onto the new tag
 
@@ -34,11 +34,13 @@ On a conflict, the fix is almost always "re-apply our few lines to the new upstr
 cd ~/Development/OpenTickly && vp install --frozen-lockfile && vp run check && vp run test:unit
 ```
 
-With the local backend (`air`) and frontend (`vp run website#dev`) running, also run the fork's e2e spec and the specs next to our changes:
+With the local backend (`air`) and frontend (`vp run website#dev`) running, also run the fork's e2e spec:
 
 ```bash
-cd ~/Development/OpenTickly && vp run test:e2e:website e2e/custom-typed-duration.spec.ts e2e/time-entry-editor.spec.ts e2e/app-shell.spec.ts
+cd ~/Development/OpenTickly && vp run test:e2e:website e2e/custom-typed-duration.spec.ts
 ```
+
+Upstream specs that use the calendar view fail on this branch by design (see [README.md](README.md#upstream-files-touched)); do not "fix" them.
 
 ## 5. Push
 
