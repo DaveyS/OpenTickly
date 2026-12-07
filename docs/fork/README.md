@@ -1,0 +1,68 @@
+# OpenTickly fork (DaveyS)
+
+Personal fork of [CorrectRoadH/OpenTickly](https://github.com/CorrectRoadH/OpenTickly) running at https://tickly.dssystems.nl.
+
+The `custom` branch is always **one upstream release tag plus our `custom:` commits on top**. It is never based on upstream `main`. Fork docs live in `docs/fork/` only, so they never conflict with upstream docs.
+
+- Image: `ghcr.io/daveys/opentickly:custom` (rollback tags: `custom-<short-sha>`)
+- Image version label: `<base tag>-custom.<short-sha>`, for example `v0.4.9-custom.7d41cbd5`
+- Base tag: `git describe --tags --abbrev=0 --match 'v*' --exclude '*-nightly*' custom` (first base: `v0.4.9`)
+- Deploying: [DEPLOY.md](DEPLOY.md). Updating to a new upstream release: [UPDATING.md](UPDATING.md).
+
+## What the fork changes
+
+Frontend only. No Go code, no database schema, no `openapi/` files, so upstream migrations keep working.
+
+### 1. Typed durations (`custom: typed duration input in manual composer and editor`)
+
+Type a duration instead of setting start and stop times.
+
+| Input | Meaning |
+| --- | --- |
+| `25` | 25 minutes (a bare number is minutes) |
+| `25m`, `25 min`, `25 minutes` | 25 minutes |
+| `1h25m`, `1h 25 m`, `1h25` | 1 hour 25 minutes |
+| `1:25` | 1 hour 25 minutes (h:mm) |
+| `0:25:00` | 25 minutes (h:mm:ss) |
+| `1.5h`, `1,5h` | 1 hour 30 minutes |
+| `1u`, `1 uur`, `15 min` | Dutch unit words work too |
+
+- **Manual entry bar** (timer bar in manual mode): the duration next to the plus button is a text field. A typed duration ends at the stop time you set by hand, or **now** if you did not touch the stop time, and moves the start back (also across midnight). Enter adds the entry right away, so the flow is: type a description, click the duration, type `25`, Enter. Invalid input gets a red border and changes nothing. The bar's time fields have minute precision, so durations are rounded to whole minutes there.
+- **Entry editor** (desktop dialog and mobile editor): for stopped entries the duration is editable. It keeps the start and moves the stop. Running entries stay read-only.
+- The timesheet grid keeps upstream's own rule (bare number = hours).
+
+### 2. Hidden sidebar items (`custom: hide unused sidebar items`)
+
+Hidden: Approvals, Members, Audit Log, Subscription. The list is in `apps/website/src/custom/hidden-nav.ts`. Only the menu entries are hidden; every page is still reachable by URL and nothing was deleted. Do not hide `settings`: the shell renders the last section as the admin section. The mobile tab bar has its own list without these items.
+
+### 3. Build and docs (`custom: image workflow and fork docs`)
+
+`.github/workflows/custom-image.yml` builds the image on every push to `custom` and pushes it to GHCR, plus these docs.
+
+## Upstream files touched
+
+These are the possible merge conflict points when rebasing. Everything else is in new files.
+
+| File | Change |
+| --- | --- |
+| `apps/website/src/features/tracking/ManualModeComposer.tsx` | Duration span replaced by `DurationInput`; `stopEdited` state; `handleDurationCommit` |
+| `apps/website/src/features/tracking/EditorTimeRow.tsx` | Duration span replaced by `DurationInput` for stopped entries; `applyEditedDuration` |
+| `apps/website/src/pages/mobile/MobileTimeEntryEditor.tsx` | Duration span replaced by `DurationInput` for stopped entries |
+| `apps/website/src/shared/lib/shell-navigation.ts` | One import; the returned list is wrapped in `withoutHiddenNavItems(...)` |
+
+New files: `features/tracking/duration-input.ts`, `features/tracking/DurationInput.tsx`, `custom/hidden-nav.ts`, their tests (`*.duration.test.tsx`, `duration-input.test.ts`, `hidden-nav.test.ts`), `e2e/custom-typed-duration.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
+
+No upstream test file was changed: `e2e/app-shell.spec.ts` does not assert on the hidden items.
+
+## Decisions taken (confirmed by Davey, 7 Dec 2026)
+
+1. A bare number means minutes (`25` = 25 minutes). `1:25` is h:mm. Seconds are not needed in practice, but `45s` and `0:10:00` are accepted.
+2. In the manual bar a typed duration ends the entry at the stop time and moves the start back. If the stop time was never touched, the entry ends now (the bar's stop time is otherwise frozen at the moment the bar was opened).
+3. Hidden sidebar items: approvals, members, auditLog, subscription. `import` stays until the Toggl migration is done.
+4. Base tag `v0.4.9`; the VPS ran `correctroad/opentickly:latest`, which had the same digest as `0.4.9` on 7 Dec 2026. Image built for `linux/amd64` (VPS is `x86_64`).
+
+## Repository setup
+
+- Remotes: `origin` = `DaveyS/OpenTickly`, `upstream` = `CorrectRoadH/OpenTickly`.
+- The local clone authenticates pushes with the `DaveyS` gh account through a repo-local credential helper (`git config --get-all credential.https://github.com.helper`), so the active gh account can stay `UlumaOnline`.
+- GitHub Actions in the fork: only `Custom image` is enabled. All upstream workflows are disabled (they would otherwise try to release, deploy or run nightlies).
