@@ -1,13 +1,13 @@
 # Deploying the custom image
 
-Run these on the VPS. They assume the compose folder is `~/opentickly`; replace it if yours is elsewhere.
+Run these on the VPS (`ssh dssystems`). The compose folder is `/opt/opentickly` (compose project `opentoggl-self-hosted`, container `opentickly`). Other projects on the server (`/opt/opengym`, `/opt/caddy`) must not be touched.
 
 Image: `ghcr.io/daveys/opentickly:custom`. Every build is also tagged `custom-<short-sha>`.
 
 ## 1. Check the running version
 
 ```bash
-cd ~/opentickly && docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' $(docker compose ps -q opentoggl)
+cd /opt/opentickly && docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' opentickly
 ```
 
 Upstream images show `v0.4.9`; custom images show `v0.4.9-custom.<sha>`.
@@ -17,7 +17,7 @@ Upstream images show `v0.4.9`; custom images show `v0.4.9-custom.<sha>`.
 ## 2. Back up the database
 
 ```bash
-cd ~/opentickly && docker compose exec -T postgres pg_dump -U postgres opentoggl | gzip > backup-before-custom-$(date +%F).sql.gz
+cd /opt/opentickly && docker compose exec -T postgres pg_dump -U postgres opentoggl | gzip > backup-before-custom-$(date +%F).sql.gz
 ```
 
 ## 3. Point compose at the custom image (first time only)
@@ -39,7 +39,7 @@ If the GHCR package is still private, the pull needs a login first (`docker logi
 ## 4. Deploy
 
 ```bash
-cd ~/opentickly && docker compose pull opentoggl && docker compose up -d
+cd /opt/opentickly && docker compose pull opentoggl && docker compose up -d
 ```
 
 ## 5. Check
@@ -53,3 +53,7 @@ Open https://tickly.dssystems.nl and do one hard reload first: the app ships a s
 ## Rollback
 
 Put the previous image line back in `docker-compose.yml` (for example `ghcr.io/daveys/opentickly:custom-<previous-sha>` or `correctroad/opentickly:<version>`) and run step 4 again. Respect the version rule above: roll back only to an image built on the same or a newer upstream tag. If a migration has to be undone, restore the backup from step 2.
+
+## Deploy log
+
+- 2026-12-07: first deploy. Upgraded from upstream `0.4.8` to `v0.4.9-custom.cd4575af` (migration 19 → 20). Backup: `/opt/opentickly/backup-before-custom-2026-12-07.sql.gz`; previous compose file: `/opt/opentickly/docker-compose.yml.bak`.
