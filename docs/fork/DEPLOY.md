@@ -58,3 +58,4 @@ Put the previous image line back in `docker-compose.yml` (for example `ghcr.io/d
 ## Deploy log
 
 - 2026-12-07: first deploy. Upgraded from upstream `0.4.8` to `v0.4.9-custom.cd4575af` (migration 19 → 20). Backup: `/opt/opentickly/backup-before-custom-2026-12-07.sql.gz`; previous compose file: `/opt/opentickly/docker-compose.yml.bak`.
+- 2026-12-08: `v0.4.9-custom.cd4575af` → `v0.4.9-custom.4a80d938` (manual mode toggle, list-only timer page; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-08-0002.sql.gz`.
