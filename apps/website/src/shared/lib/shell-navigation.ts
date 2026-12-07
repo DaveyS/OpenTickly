@@ -1,3 +1,4 @@
+import { withoutHiddenNavItems } from "../../custom/hidden-nav.ts";
 import type { SessionBootstrapViewModel } from "../../entities/session/session-bootstrap.ts";
 import {
   buildOverviewPath,
@@ -35,7 +36,7 @@ export function shellNavigationItems(
   session: SessionBootstrapViewModel,
   t: (key: string) => string,
 ): ShellNavigationSection[] {
-  const sections: ShellNavigationSection[] = [
+  const sections: ShellNavigationSection[] = withoutHiddenNavItems([
     {
       title: t("navigation:track"),
       items: [
@@ -146,7 +147,7 @@ export function shellNavigationItems(
           : []),
       ],
     },
-  ];
+  ]);
 
   if (session.currentWorkspace.isAdmin) return sections;
 
