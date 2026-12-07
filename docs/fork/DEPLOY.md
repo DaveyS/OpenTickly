@@ -47,7 +47,8 @@ cd /opt/opentickly && docker compose pull opentoggl && docker compose up -d
 Open https://tickly.dssystems.nl and do one hard reload first: the app ships a service worker that can keep serving the old frontend.
 
 - Log in.
-- Switch the timer bar to manual mode, type a description, click the duration, type `10m`, press Enter. A 10-minute entry ending now should appear.
+- The timer page shows only the list (no Calendar/List/Timesheet switcher).
+- Click the manual mode button left of the play button, type a description, click the duration, type `10m`, press Enter. A 10-minute entry ending now should appear.
 - The sidebar no longer shows Approvals, Members, Audit Log or Subscription.
 
 ## Rollback
