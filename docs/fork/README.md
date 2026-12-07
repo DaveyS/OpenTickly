@@ -35,7 +35,12 @@ Type a duration instead of setting start and stop times.
 
 Hidden: Approvals, Members, Audit Log, Subscription. The list is in `apps/website/src/custom/hidden-nav.ts`. Only the menu entries are hidden; every page is still reachable by URL and nothing was deleted. Do not hide `settings`: the shell renders the last section as the admin section. The mobile tab bar has its own list without these items.
 
-### 3. Build and docs (`custom: image workflow and fork docs`)
+### 3. Manual mode toggle and list-only timer page (`custom: manual mode toggle and list-only timer page`)
+
+- The button that switches the timer bar between timer and manual mode is back (upstream removed it in `bc6975da`). It sits left of the play button, or left of the start time in manual mode, and is hidden while a timer runs. Manual mode is where the typed duration field lives.
+- The timer page only shows the list view. The Calendar/List/Timesheet switcher is gone, and a stored calendar or timesheet preference falls back to the list. The allowed views are in `apps/website/src/custom/timer-view.ts` (`FORK_TIMER_VIEWS`); add `"calendar"` or `"timesheet"` back there and the switcher returns with those views.
+
+### 4. Build and docs (`custom: image workflow and fork docs`)
 
 `.github/workflows/custom-image.yml` builds the image on every push to `custom` and pushes it to GHCR, plus these docs.
 
@@ -49,17 +54,21 @@ These are the possible merge conflict points when rebasing. Everything else is i
 | `apps/website/src/features/tracking/EditorTimeRow.tsx` | Duration span replaced by `DurationInput` for stopped entries; `applyEditedDuration` |
 | `apps/website/src/pages/mobile/MobileTimeEntryEditor.tsx` | Duration span replaced by `DurationInput` for stopped entries |
 | `apps/website/src/shared/lib/shell-navigation.ts` | One import; the returned list is wrapped in `withoutHiddenNavItems(...)` |
+| `apps/website/src/features/tracking/TimerComposerBar.tsx` | One import; `<TimerInputModeToggle />` at the start of the right-hand button group |
+| `apps/website/src/features/tracking/store/timer-view-store.ts` | One import; `view` passes through `forkTimerView(...)` in the initial state, the stored value and `setView` |
+| `apps/website/src/pages/shell/WorkspaceTimerPage.tsx` | `ViewTabGroup`/`ViewTab` block replaced by `<ForkViewTabs ... />`; imports adjusted |
 
-New files: `features/tracking/duration-input.ts`, `features/tracking/DurationInput.tsx`, `custom/hidden-nav.ts`, their tests (`*.duration.test.tsx`, `duration-input.test.ts`, `hidden-nav.test.ts`), `e2e/custom-typed-duration.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
+New files: `features/tracking/duration-input.ts`, `features/tracking/DurationInput.tsx`, `custom/hidden-nav.ts`, `custom/timer-view.ts`, `custom/ForkViewTabs.tsx`, `custom/TimerInputModeToggle.tsx`, their tests (`*.duration.test.tsx`, `duration-input.test.ts`, `hidden-nav.test.ts`, `custom/timer-view.test.tsx`), `e2e/custom-typed-duration.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
 
-No upstream test file was changed: `e2e/app-shell.spec.ts` does not assert on the hidden items.
+No upstream test file was changed. Because the calendar view is gone, upstream e2e specs that use it fail on this branch (for example most of `e2e/time-entry-editor.spec.ts` and `VAL-CROSS-001/002` in `e2e/app-shell.spec.ts`); that is expected. The fork's CI runs only `check` and the unit tests.
 
 ## Decisions taken (confirmed by Davey, 7 Dec 2026)
 
 1. A bare number means minutes (`25` = 25 minutes). `1:25` is h:mm. Seconds are not needed in practice, but `45s` and `0:10:00` are accepted.
 2. In the manual bar a typed duration ends the entry at the stop time and moves the start back. If the stop time was never touched, the entry ends now (the bar's stop time is otherwise frozen at the moment the bar was opened).
 3. Hidden sidebar items: approvals, members, auditLog, subscription. `import` stays until the Toggl migration is done.
-4. Base tag `v0.4.9`; the VPS ran `correctroad/opentickly:latest`, which had the same digest as `0.4.9` on 7 Dec 2026. Image built for `linux/amd64` (VPS is `x86_64`).
+4. Timer page: list view only; the manual/automatic toggle comes back (7 Dec 2026).
+5. Base tag `v0.4.9`; the VPS ran `correctroad/opentickly:latest`, which had the same digest as `0.4.9` on 7 Dec 2026. Image built for `linux/amd64` (VPS is `x86_64`).
 
 ## Repository setup
 

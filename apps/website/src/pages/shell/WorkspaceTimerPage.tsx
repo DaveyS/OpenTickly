@@ -5,8 +5,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   CalendarSubviewSelect,
   ChromeIconButton,
-  ViewTab,
-  ViewTabGroup,
 } from "../../features/tracking/overview-views.tsx";
 import {
   type DisplaySettings,
@@ -43,6 +41,7 @@ import { useTimerViewStore } from "../../features/tracking/store/timer-view-stor
 import { useWeekNavigation } from "../../features/tracking/useWeekNavigation.ts";
 import { normalizeProjects, normalizeTags } from "../../features/tracking/useWorkspaceData.ts";
 import { TimerComposerBar } from "../../features/tracking/TimerComposerBar.tsx";
+import { ForkViewTabs } from "../../custom/ForkViewTabs.tsx";
 import { TimerHeaderStats, ProjectFilterStrip } from "../../features/tracking/TimerHeaderStats.tsx";
 import { ConnectedListView } from "../../features/tracking/ConnectedListView.tsx";
 import { ConnectedCalendarView } from "../../features/tracking/ConnectedCalendarView.tsx";
@@ -249,17 +248,7 @@ export function WorkspaceTimerPage({
                   value={calendarSubview}
                 />
               ) : null}
-              <ViewTabGroup
-                aria-label={t("timerView")}
-                label={t("timerView")}
-                onSelect={setView}
-                options={["calendar", "list", "timesheet"]}
-                value={view}
-              >
-                <ViewTab currentView={view} onSelect={setView} targetView="calendar" />
-                <ViewTab currentView={view} onSelect={setView} targetView="list" />
-                <ViewTab currentView={view} onSelect={setView} targetView="timesheet" />
-              </ViewTabGroup>
+              <ForkViewTabs label={t("timerView")} onSelect={setView} view={view} />
               <div className="relative">
                 <ChromeIconButton
                   active={settingsOpen}

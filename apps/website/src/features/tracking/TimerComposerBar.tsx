@@ -17,6 +17,7 @@ import { TimerBarTagPicker } from "./TimerBarTagPicker.tsx";
 import { TimerElapsedDisplay } from "./TimerElapsedDisplay.tsx";
 import { TimerComposerShortcutMenu } from "./TimerComposerShortcutMenu.tsx";
 import { useTimerViewStore } from "./store/timer-view-store.ts";
+import { TimerInputModeToggle } from "../../custom/TimerInputModeToggle.tsx";
 import { useAutoStartFromParams } from "./useAutoStartFromParams.ts";
 import { useComposerGlobalHotkeys } from "./useComposerGlobalHotkeys.ts";
 import { useComposerShortcutBridge } from "./useComposerShortcutBridge.ts";
@@ -253,6 +254,7 @@ export function TimerComposerBar({
         <span className="text-[14px] font-semibold">$</span>
       </button>
       <div className="ml-auto flex shrink-0 items-center gap-3">
+        {composer.runningEntry == null ? <TimerInputModeToggle /> : null}
         {timerInputMode === "manual" && composer.runningEntry == null ? (
           <ManualModeComposer
             onAddTimeEntry={(start, stop) => {

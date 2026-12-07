@@ -4,8 +4,9 @@ import { createTimeEntryForWorkspace, loginE2eUser, registerE2eUser } from "./fi
 import { expectedDuration } from "./fixtures/e2e-format.ts";
 
 /*
- * Fork feature (custom:): durations can be typed instead of set through
- * start and stop times, in the entry editor and in the manual entry bar.
+ * Fork features (custom:): durations can be typed instead of set through
+ * start and stop times, in the entry editor and in the manual entry bar;
+ * the timer bar has a manual mode toggle; the timer page only shows the list.
  */
 
 const ENTRY_DESCRIPTION = "Typed duration entry";
@@ -41,7 +42,8 @@ test.describe("Story: type a duration instead of start and stop times", () => {
 
     await page.reload();
     await expect(page.getByTestId("tracking-timer-page")).toBeVisible();
-    await page.getByRole("radio", { name: "List" }).click();
+    await expect(page.getByRole("radio", { name: "Calendar" })).toHaveCount(0);
+    await expect(page.getByRole("radio", { name: "Timesheet" })).toHaveCount(0);
     const listView = page.getByTestId("timer-list-view");
     await expect(listView.getByText(ENTRY_DESCRIPTION)).toBeVisible();
     await expect(listView.getByText(expectedDuration(30 * 60)).first()).toBeVisible();
@@ -69,18 +71,14 @@ test.describe("Story: type a duration instead of start and stop times", () => {
     await expect(listView.getByText(expectedDuration(25 * 60)).first()).toBeVisible();
   });
 
-  test("Given manual mode, when the user types a description, then 10m in the duration field and presses Enter, then a 10-minute entry ending now is created", async ({
+  test("Given the user switches the bar to manual mode, when they types a description, then 10m in the duration field and presses Enter, then a 10-minute entry ending now is created", async ({
     page,
   }) => {
-    await page.evaluate(() => {
-      localStorage.setItem("opentoggl:user-prefs:timer-input-mode", "manual");
-    });
-    await page.reload();
+    await page.goto("/timer");
     await expect(page.getByTestId("tracking-timer-page")).toBeVisible();
+    await page.getByRole("button", { name: "Switch to manual mode" }).click();
     await expect(page.getByTestId("manual-mode-composer")).toBeVisible();
 
-    // The list view only renders once the workspace has an entry.
-    await page.getByRole("radio", { name: "List" }).click();
     const listView = page.getByTestId("timer-list-view");
 
     const createResponse = page.waitForResponse(

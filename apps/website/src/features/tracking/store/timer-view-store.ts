@@ -6,6 +6,7 @@ import type { GithubComTogglTogglApiInternalModelsTimeEntry } from "../../../sha
 import type { TimeEntryEditorAnchor } from "../TimeEntryEditorDialog.tsx";
 import type { TimerComposerSuggestionsAnchor } from "../TimerComposerSuggestionsDialog.tsx";
 import type { CalendarSubview, TimerInputMode, TimerViewMode } from "../timer-view-mode.ts";
+import { forkTimerView } from "../../../custom/timer-view.ts";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -114,7 +115,7 @@ const legacyStorage: PersistStorage<PersistedViewState> = {
   getItem(): StorageValue<PersistedViewState> {
     return {
       state: {
-        view: readKey("view"),
+        view: forkTimerView(readKey("view")),
         calendarSubview: readKey("calendarSubview"),
         timerInputMode: readKey("timerInputMode"),
       },
@@ -147,7 +148,7 @@ export const useTimerViewStore = create<TimerViewState & TimerViewActions>()(
   persist(
     immer((set) => ({
       // State
-      view: DEFAULTS.view,
+      view: forkTimerView(DEFAULTS.view),
       calendarSubview: DEFAULTS.calendarSubview,
       timerInputMode: DEFAULTS.timerInputMode,
       selectedWeekDate: new Date(),
@@ -172,7 +173,7 @@ export const useTimerViewStore = create<TimerViewState & TimerViewActions>()(
       // Actions
       setView: (next) =>
         set((state) => {
-          state.view = next;
+          state.view = forkTimerView(next);
           if (next === "list") {
             state.listDateRange = null;
           }
