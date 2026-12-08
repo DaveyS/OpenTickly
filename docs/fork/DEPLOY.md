@@ -65,3 +65,4 @@ Put the previous image line back in `docker-compose.yml` (for example `ghcr.io/d
 - 2026-12-08: `v0.4.9-custom.78472c0c` → `v0.4.9-custom.16d480b4` (all projects load in workspaces with more than 151 projects; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-08-0154.sql.gz`.
 - 2026-12-08: `v0.4.9-custom.16d480b4` → `v0.4.9-custom.b4eaf9b1` (durations only, manual bar empties after adding, Goals and Import hidden; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-08-0457.sql.gz`.
 - 2026-12-08: `v0.4.9-custom.b4eaf9b1` → `v0.4.9-custom.0bdd529b` (project picker search field gets the cursor; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-08-0521.sql.gz`.
+- 2026-12-08: `v0.4.9-custom.0bdd529b` → `v0.4.9-custom.898f435d` (manual bar empties right away, readable duration in the light theme, Billable rates hidden; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-08-1813.sql.gz`.
