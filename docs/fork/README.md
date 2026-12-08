@@ -33,7 +33,7 @@ Type a duration instead of setting start and stop times.
 
 ### 2. Hidden sidebar items (`custom: hide unused sidebar items`)
 
-Hidden: Approvals, Members, Audit Log, Subscription, Goals, Import. The list is in `apps/website/src/custom/hidden-nav.ts`. Only the menu entries are hidden; every page is still reachable by URL and nothing was deleted. Do not hide `settings`: the shell renders the last section as the admin section. The mobile tab bar has its own list without these items.
+Hidden: Approvals, Members, Audit Log, Subscription, Goals, Import, Billable rates. The list is in `apps/website/src/custom/hidden-nav.ts`. Only the menu entries are hidden; every page is still reachable by URL and nothing was deleted. Do not hide `settings`: the shell renders the last section as the admin section. The mobile tab bar has its own list without these items.
 
 ### 3. Manual mode toggle and list-only timer page (`custom: manual mode toggle and list-only timer page`)
 
@@ -53,7 +53,8 @@ The project list API returns at most 200 projects per page (151 by default), and
 
 - The timer page shows no clock times. The manual bar has one date button and the duration field instead of start time, start date, arrow, stop time and stop date; the list rows show the duration without the `20:44 – 21:44` range. Entries still store start and stop (the API needs them) and the edit dialog still shows them. Switch: `SHOW_CLOCK_TIMES` in `custom/clock-times.ts`.
 - With the times hidden, a typed duration ends **now** on the chosen date (today by default); pick another date to log time for an earlier day.
-- After an entry is added, the manual bar starts over: description, project, task, tags and billable are cleared and the duration is back at 0:00:00. If saving fails, everything stays in the bar and a toast says so (`custom/ManualEntryComposer.tsx`).
+- As soon as an entry is added, the manual bar starts over, without waiting for the server: description, project, task, tags and billable are cleared and the duration is back at 0:00:00. If saving fails, a toast says so and description, project, task, tags and billable come back (unless a new entry was started in the meantime); the duration has to be typed again (`custom/ManualEntryComposer.tsx`).
+- The manual bar's fields use theme colours. Upstream used white text and borders on focus and hover, which made the typed duration unreadable in the light theme.
 
 ### 7. Type to search projects (`custom: focus the project picker search field`)
 
@@ -69,7 +70,7 @@ These are the possible merge conflict points when rebasing. Everything else is i
 
 | File | Change |
 | --- | --- |
-| `apps/website/src/features/tracking/ManualModeComposer.tsx` | Duration span replaced by `DurationInput`; `stopEdited` state; `handleDurationCommit`; `stopTime <= startTime` → `stopTime < startTime`; optional `showClockTimes` prop (default `true`) that swaps the time and date fields for one date button |
+| `apps/website/src/features/tracking/ManualModeComposer.tsx` | Duration span replaced by `DurationInput`; `stopEdited` state; `handleDurationCommit`; `stopTime <= startTime` → `stopTime < startTime`; optional `showClockTimes` prop (default `true`) that swaps the time and date fields for one date button; `text-white`/`border-white` focus and hover classes replaced by theme variables |
 | `apps/website/src/shared/ui/PickerDropdown.tsx` | Optional `autoFocus` on the `search` prop, passed to `PickerSearchField`'s `AppInput` |
 | `apps/website/src/features/tracking/bulk-edit-pickers.tsx` | Optional `autoFocusSearch` prop on `ProjectPickerDropdown`, passed as `search.autoFocus` |
 | `apps/website/src/features/tracking/list-view-inline-editors.tsx` | `ListRowProjectPicker`: `autoFocusSearch` and an `onBlur` on the dropdown wrapper that closes it when focus leaves |
@@ -92,7 +93,7 @@ No upstream test file was changed. Because the calendar view is gone, upstream e
 
 1. A bare number means minutes (`25` = 25 minutes). `1:25` is h:mm. Seconds are not needed in practice, but `45s` and `0:10:00` are accepted.
 2. In the manual bar a typed duration ends the entry at the stop time and moves the start back. If the stop time was never touched, the entry ends now (the bar's stop time is otherwise frozen at the moment the bar was opened).
-3. Hidden sidebar items: approvals, members, auditLog, subscription; goals and import added on 8 Dec 2026 (import stays reachable at `/workspaces/<id>/import`).
+3. Hidden sidebar items: approvals, members, auditLog, subscription; goals, import and billableRates added on 8 Dec 2026 (import stays reachable at `/workspaces/<id>/import`).
 4. Timer page: list view only; the manual/automatic toggle comes back (7 Dec 2026).
 5. Base tag `v0.4.9`; the VPS ran `correctroad/opentickly:latest`, which had the same digest as `0.4.9` on 7 Dec 2026. Image built for `linux/amd64` (VPS is `x86_64`).
 6. No clock times on the timer page, only durations; the manual bar empties after each added entry (8 Dec 2026).

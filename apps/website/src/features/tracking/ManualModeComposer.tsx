@@ -74,7 +74,7 @@ export function ManualModeComposer({
           <div className="flex items-center gap-1">
             <input
               aria-label={t("startTime")}
-              className="h-8 w-[80px] rounded border border-[var(--track-border)] bg-transparent px-2 text-center text-[14px] tabular-nums text-white outline-none transition focus:border-white"
+              className="h-8 w-[80px] rounded border border-[var(--track-border)] bg-transparent px-2 text-center text-[14px] tabular-nums text-[var(--track-text)] outline-none transition focus:border-[var(--track-accent)]"
               data-testid="manual-start-time"
               onChange={(event) => setStartTime(event.target.value)}
               type="time"
@@ -82,7 +82,7 @@ export function ManualModeComposer({
             />
             <DatePickerButton
               ariaLabel={t("pickStartDate")}
-              className="flex h-8 items-center gap-1 rounded border border-[var(--track-border)] bg-transparent px-2 text-[12px] text-[var(--track-text-muted)] transition hover:border-white hover:text-white"
+              className="flex h-8 items-center gap-1 rounded border border-[var(--track-border)] bg-transparent px-2 text-[12px] text-[var(--track-text-muted)] transition hover:border-[var(--track-control-border-hover)] hover:text-[var(--track-text)]"
               onChange={(v) => {
                 if (v) setStartDate(v);
               }}
@@ -101,7 +101,7 @@ export function ManualModeComposer({
           <div className="flex items-center gap-1">
             <input
               aria-label={t("stopTime")}
-              className="h-8 w-[80px] rounded border border-[var(--track-border)] bg-transparent px-2 text-center text-[14px] tabular-nums text-white outline-none transition focus:border-white"
+              className="h-8 w-[80px] rounded border border-[var(--track-border)] bg-transparent px-2 text-center text-[14px] tabular-nums text-[var(--track-text)] outline-none transition focus:border-[var(--track-accent)]"
               data-testid="manual-stop-time"
               onChange={(event) => {
                 setStopTime(event.target.value);
@@ -112,7 +112,7 @@ export function ManualModeComposer({
             />
             <DatePickerButton
               ariaLabel={t("pickStopDate")}
-              className="flex h-8 items-center gap-1 rounded border border-[var(--track-border)] bg-transparent px-2 text-[12px] text-[var(--track-text-muted)] transition hover:border-white hover:text-white"
+              className="flex h-8 items-center gap-1 rounded border border-[var(--track-border)] bg-transparent px-2 text-[12px] text-[var(--track-text-muted)] transition hover:border-[var(--track-control-border-hover)] hover:text-[var(--track-text)]"
               onChange={(v) => {
                 if (v) {
                   setStopDate(v);
@@ -127,7 +127,7 @@ export function ManualModeComposer({
       ) : (
         <DatePickerButton
           ariaLabel={t("pickStopDate")}
-          className="flex h-8 items-center gap-1 rounded border border-[var(--track-border)] bg-transparent px-2 text-[12px] text-[var(--track-text-muted)] transition hover:border-white hover:text-white"
+          className="flex h-8 items-center gap-1 rounded border border-[var(--track-border)] bg-transparent px-2 text-[12px] text-[var(--track-text-muted)] transition hover:border-[var(--track-control-border-hover)] hover:text-[var(--track-text)]"
           onChange={(v) => {
             if (v) {
               setStartDate(v);
@@ -141,8 +141,8 @@ export function ManualModeComposer({
       )}
 
       <DurationInput
-        borderClassName="border-transparent hover:border-[var(--track-border)] focus:border-white"
-        className="h-8 w-[72px] rounded border bg-transparent px-1 text-center text-[12px] tabular-nums text-[var(--track-text-muted)] outline-none transition focus:text-white"
+        borderClassName="border-transparent hover:border-[var(--track-border)] focus:border-[var(--track-accent)]"
+        className="h-8 w-[72px] rounded border bg-transparent px-1 text-center text-[12px] tabular-nums text-[var(--track-text-muted)] outline-none transition focus:text-[var(--track-text)]"
         display={durationDisplay}
         onCommit={handleDurationCommit}
         seconds={Math.max(0, durationSeconds)}

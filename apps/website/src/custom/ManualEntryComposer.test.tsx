@@ -38,12 +38,23 @@ describe("manual entry bar (fork)", () => {
     expect(screen.getByTestId("manual-duration")).toBeVisible();
   });
 
-  it("empties the bar after the entry is saved", async () => {
-    const add = vi.fn().mockResolvedValue({});
+  it("uses theme colours in the bar, so the duration stays readable in the light theme", () => {
+    render(<ManualEntryComposer onAddTimeEntry={vi.fn()} timezone={TIMEZONE} />);
+
+    for (const testId of ["manual-duration", "manual-date-button"]) {
+      const classes = screen.getByTestId(testId).className;
+      expect(classes).not.toMatch(/(text|border)-white/);
+    }
+    expect(screen.getByTestId("manual-duration").className).toContain(
+      "focus:text-[var(--track-text)]",
+    );
+  });
+
+  it("empties the bar right away, without waiting for the server", () => {
+    const add = vi.fn().mockReturnValue(new Promise(() => {}));
     render(<ManualEntryComposer onAddTimeEntry={add} timezone={TIMEZONE} />);
 
     typeDuration("1:00");
-    await act(async () => {});
 
     expect(add).toHaveBeenCalledTimes(1);
     const draft = useTimerViewStore.getState();
@@ -56,16 +67,37 @@ describe("manual entry bar (fork)", () => {
     expect(screen.getByTestId("manual-add-button")).toBeDisabled();
   });
 
-  it("keeps everything in the bar when saving fails", async () => {
+  it("puts description, project, task, tags and billable back when saving fails", async () => {
     const add = vi.fn().mockRejectedValue(new Error("offline"));
     render(<ManualEntryComposer onAddTimeEntry={add} timezone={TIMEZONE} />);
 
     typeDuration("1:00");
     await act(async () => {});
 
-    expect(useTimerViewStore.getState().draftDescription).toBe("Website: new design");
-    expect(useTimerViewStore.getState().draftProjectId).toBe(42);
-    expect(screen.getByTestId("manual-duration")).toHaveValue("1:00:00");
+    const draft = useTimerViewStore.getState();
+    expect(draft.draftDescription).toBe("Website: new design");
+    expect(draft.draftProjectId).toBe(42);
+    expect(draft.draftTaskId).toBe(9);
+    expect(draft.draftTagIds).toEqual([3]);
+    expect(draft.draftBillable).toBe(true);
+  });
+
+  it("does not overwrite the next entry the user already started when an earlier save fails", async () => {
+    let fail: (error: Error) => void = () => {};
+    const add = vi.fn().mockReturnValue(
+      new Promise((_, reject) => {
+        fail = reject;
+      }),
+    );
+    render(<ManualEntryComposer onAddTimeEntry={add} timezone={TIMEZONE} />);
+
+    typeDuration("1:00");
+    useTimerViewStore.getState().setDraftDescription("Next entry");
+    await act(async () => {
+      fail(new Error("offline"));
+    });
+
+    expect(useTimerViewStore.getState().draftDescription).toBe("Next entry");
   });
 
   it("ends an entry on another day at the same moment of that day", () => {
