@@ -11,12 +11,12 @@ import {
 import { TimerActionButton } from "../../shared/ui/TimerActionButton.tsx";
 import { useUserPreferences } from "../../shared/query/useUserPreferences.ts";
 import { ComposerSuggestionsPortal } from "./ComposerSuggestionsPortal.tsx";
-import { ManualModeComposer } from "./ManualModeComposer.tsx";
 import { TimerBarProjectPicker } from "./TimerBarProjectPicker.tsx";
 import { TimerBarTagPicker } from "./TimerBarTagPicker.tsx";
 import { TimerElapsedDisplay } from "./TimerElapsedDisplay.tsx";
 import { TimerComposerShortcutMenu } from "./TimerComposerShortcutMenu.tsx";
 import { useTimerViewStore } from "./store/timer-view-store.ts";
+import { ManualEntryComposer } from "../../custom/ManualEntryComposer.tsx";
 import { TimerInputModeToggle } from "../../custom/TimerInputModeToggle.tsx";
 import { useAutoStartFromParams } from "./useAutoStartFromParams.ts";
 import { useComposerGlobalHotkeys } from "./useComposerGlobalHotkeys.ts";
@@ -256,10 +256,10 @@ export function TimerComposerBar({
       <div className="ml-auto flex shrink-0 items-center gap-3">
         {composer.runningEntry == null ? <TimerInputModeToggle /> : null}
         {timerInputMode === "manual" && composer.runningEntry == null ? (
-          <ManualModeComposer
+          <ManualEntryComposer
             onAddTimeEntry={(start, stop) => {
               const durationSec = Math.round((stop.getTime() - start.getTime()) / 1000);
-              void createTimeEntryMutation.mutateAsync({
+              return createTimeEntryMutation.mutateAsync({
                 billable: composer.draftBillable,
                 description: composer.timerDescriptionValue.trim(),
                 duration: durationSec,

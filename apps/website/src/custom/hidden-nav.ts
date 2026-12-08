@@ -8,6 +8,8 @@ export const HIDDEN_NAV_KEYS: ReadonlySet<string> = new Set([
   "members",
   "auditLog",
   "subscription",
+  "goals",
+  "import",
 ]);
 
 /** Removes hidden items and drops sections that end up empty. */

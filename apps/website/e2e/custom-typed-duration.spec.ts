@@ -6,7 +6,8 @@ import { expectedDuration } from "./fixtures/e2e-format.ts";
 /*
  * Fork features (custom:): durations can be typed instead of set through
  * start and stop times, in the entry editor and in the manual entry bar;
- * the timer bar has a manual mode toggle; the timer page only shows the list.
+ * the timer bar has a manual mode toggle and empties after an added entry;
+ * the timer page only shows the list and shows no clock times.
  */
 
 const ENTRY_DESCRIPTION = "Typed duration entry";
@@ -94,5 +95,12 @@ test.describe("Story: type a duration instead of start and stop times", () => {
     expect(created.duration).toBe(600);
     expect(Math.abs(Date.parse(created.stop) - Date.now())).toBeLessThan(2 * 60_000);
     await expect(listView.getByText(expectedDuration(10 * 60)).first()).toBeVisible();
+
+    // The bar starts over for the next entry, and no clock times are shown.
+    await expect(page.getByPlaceholder("What are you working on?")).toHaveValue("");
+    await expect(durationInput).toHaveValue(expectedDuration(0));
+    await expect(page.getByTestId("manual-start-time")).toHaveCount(0);
+    await expect(page.getByTestId("manual-stop-time")).toHaveCount(0);
+    await expect(listView.getByText(/\d{1,2}:\d{2}\s?(AM|PM)?\s–\s/)).toHaveCount(0);
   });
 });

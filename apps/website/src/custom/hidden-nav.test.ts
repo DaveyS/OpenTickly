@@ -14,9 +14,9 @@ function ids(sections: ReturnType<typeof shellNavigationItems>): string[][] {
 }
 
 describe("hidden navigation items (fork)", () => {
-  it("hides approvals, members, audit log and subscription from the sidebar", () => {
+  it("hides approvals, members, audit log, subscription, goals and import from the sidebar", () => {
     expect([...HIDDEN_NAV_KEYS].sort()).toEqual(
-      ["approvals", "auditLog", "members", "subscription"].sort(),
+      ["approvals", "auditLog", "goals", "import", "members", "subscription"].sort(),
     );
 
     const visible = ids(shellNavigationItems(session, (key) => key)).flat();
@@ -25,7 +25,7 @@ describe("hidden navigation items (fork)", () => {
       expect(visible).not.toContain(key);
     }
     expect(visible).toEqual(
-      expect.arrayContaining(["overview", "timer", "reports", "projects", "import", "settings"]),
+      expect.arrayContaining(["overview", "timer", "reports", "projects", "tags", "settings"]),
     );
   });
 

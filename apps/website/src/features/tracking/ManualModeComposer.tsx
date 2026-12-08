@@ -10,6 +10,8 @@ import { PlusIcon } from "../../shared/ui/icons.tsx";
 
 interface ManualModeComposerProps {
   onAddTimeEntry: (start: Date, stop: Date) => void;
+  /** Without clock times the bar shows one date and the duration; entries end now on that date. */
+  showClockTimes?: boolean;
   timezone: string;
 }
 
@@ -20,6 +22,7 @@ interface ManualModeComposerProps {
  */
 export function ManualModeComposer({
   onAddTimeEntry,
+  showClockTimes = true,
   timezone,
 }: ManualModeComposerProps): ReactElement {
   const { t } = useTranslation("tracking");
@@ -66,58 +69,76 @@ export function ManualModeComposer({
 
   return (
     <div className="flex items-center gap-2" data-testid="manual-mode-composer">
-      <div className="flex items-center gap-1">
-        <input
-          aria-label={t("startTime")}
-          className="h-8 w-[80px] rounded border border-[var(--track-border)] bg-transparent px-2 text-center text-[14px] tabular-nums text-white outline-none transition focus:border-white"
-          data-testid="manual-start-time"
-          onChange={(event) => setStartTime(event.target.value)}
-          type="time"
-          value={startTime}
-        />
-        <DatePickerButton
-          ariaLabel={t("pickStartDate")}
-          className="flex h-8 items-center gap-1 rounded border border-[var(--track-border)] bg-transparent px-2 text-[12px] text-[var(--track-text-muted)] transition hover:border-white hover:text-white"
-          onChange={(v) => {
-            if (v) setStartDate(v);
-          }}
-          testId="manual-start-date-button"
-          value={startDate}
-        />
-      </div>
+      {showClockTimes ? (
+        <>
+          <div className="flex items-center gap-1">
+            <input
+              aria-label={t("startTime")}
+              className="h-8 w-[80px] rounded border border-[var(--track-border)] bg-transparent px-2 text-center text-[14px] tabular-nums text-white outline-none transition focus:border-white"
+              data-testid="manual-start-time"
+              onChange={(event) => setStartTime(event.target.value)}
+              type="time"
+              value={startTime}
+            />
+            <DatePickerButton
+              ariaLabel={t("pickStartDate")}
+              className="flex h-8 items-center gap-1 rounded border border-[var(--track-border)] bg-transparent px-2 text-[12px] text-[var(--track-text-muted)] transition hover:border-white hover:text-white"
+              onChange={(v) => {
+                if (v) setStartDate(v);
+              }}
+              testId="manual-start-date-button"
+              value={startDate}
+            />
+          </div>
 
-      <span
-        className="text-[14px] text-[var(--track-text-muted)]"
-        data-testid="manual-arrow-separator"
-      >
-        &rarr;
-      </span>
+          <span
+            className="text-[14px] text-[var(--track-text-muted)]"
+            data-testid="manual-arrow-separator"
+          >
+            &rarr;
+          </span>
 
-      <div className="flex items-center gap-1">
-        <input
-          aria-label={t("stopTime")}
-          className="h-8 w-[80px] rounded border border-[var(--track-border)] bg-transparent px-2 text-center text-[14px] tabular-nums text-white outline-none transition focus:border-white"
-          data-testid="manual-stop-time"
-          onChange={(event) => {
-            setStopTime(event.target.value);
-            setStopEdited(true);
-          }}
-          type="time"
-          value={stopTime}
-        />
+          <div className="flex items-center gap-1">
+            <input
+              aria-label={t("stopTime")}
+              className="h-8 w-[80px] rounded border border-[var(--track-border)] bg-transparent px-2 text-center text-[14px] tabular-nums text-white outline-none transition focus:border-white"
+              data-testid="manual-stop-time"
+              onChange={(event) => {
+                setStopTime(event.target.value);
+                setStopEdited(true);
+              }}
+              type="time"
+              value={stopTime}
+            />
+            <DatePickerButton
+              ariaLabel={t("pickStopDate")}
+              className="flex h-8 items-center gap-1 rounded border border-[var(--track-border)] bg-transparent px-2 text-[12px] text-[var(--track-text-muted)] transition hover:border-white hover:text-white"
+              onChange={(v) => {
+                if (v) {
+                  setStopDate(v);
+                  setStopEdited(true);
+                }
+              }}
+              testId="manual-stop-date-button"
+              value={effectiveStopDate}
+            />
+          </div>
+        </>
+      ) : (
         <DatePickerButton
           ariaLabel={t("pickStopDate")}
           className="flex h-8 items-center gap-1 rounded border border-[var(--track-border)] bg-transparent px-2 text-[12px] text-[var(--track-text-muted)] transition hover:border-white hover:text-white"
           onChange={(v) => {
             if (v) {
+              setStartDate(v);
               setStopDate(v);
               setStopEdited(true);
             }
           }}
-          testId="manual-stop-date-button"
+          testId="manual-date-button"
           value={effectiveStopDate}
         />
-      </div>
+      )}
 
       <DurationInput
         borderClassName="border-transparent hover:border-[var(--track-border)] focus:border-white"
