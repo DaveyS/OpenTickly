@@ -40,7 +40,12 @@ Hidden: Approvals, Members, Audit Log, Subscription. The list is in `apps/websit
 - The button that switches the timer bar between timer and manual mode is back (upstream removed it in `bc6975da`). It sits left of the play button, or left of the start time in manual mode, and is hidden while a timer runs. Manual mode is where the typed duration field lives.
 - The timer page only shows the list view. The Calendar/List/Timesheet switcher is gone, and a stored calendar or timesheet preference falls back to the list. The allowed views are in `apps/website/src/custom/timer-view.ts` (`FORK_TIMER_VIEWS`); add `"calendar"` or `"timesheet"` back there and the switcher returns with those views.
 
-### 4. Build and docs (`custom: image workflow and fork docs`)
+### 4. Small fixes (`custom: empty manual bar and duplicate project name message`)
+
+- The manual bar opens at 0:00:00 instead of 24:00:00. Upstream rolled the stop to the next day when stop time equalled start time; the fork only does that when the stop is earlier than the start, so a 24-hour entry can no longer be added by accident.
+- Creating a project whose name already exists (also archived ones; names are unique per workspace, case-insensitive) now says "Project name already exists" instead of the backend's bare "Bad Request" (`custom/project-save-error.ts`).
+
+### 5. Build and docs (`custom: image workflow and fork docs`)
 
 `.github/workflows/custom-image.yml` builds the image on every push to `custom` and pushes it to GHCR, plus these docs.
 
@@ -50,7 +55,8 @@ These are the possible merge conflict points when rebasing. Everything else is i
 
 | File | Change |
 | --- | --- |
-| `apps/website/src/features/tracking/ManualModeComposer.tsx` | Duration span replaced by `DurationInput`; `stopEdited` state; `handleDurationCommit` |
+| `apps/website/src/features/tracking/ManualModeComposer.tsx` | Duration span replaced by `DurationInput`; `stopEdited` state; `handleDurationCommit`; `stopTime <= startTime` → `stopTime < startTime` |
+| `apps/website/src/pages/projects/ProjectEditorDialog.tsx` | Error toast uses `projectSaveErrorMessage(...)`; import swapped |
 | `apps/website/src/features/tracking/EditorTimeRow.tsx` | Duration span replaced by `DurationInput` for stopped entries; `applyEditedDuration` |
 | `apps/website/src/pages/mobile/MobileTimeEntryEditor.tsx` | Duration span replaced by `DurationInput` for stopped entries |
 | `apps/website/src/shared/lib/shell-navigation.ts` | One import; the returned list is wrapped in `withoutHiddenNavItems(...)` |
@@ -58,7 +64,7 @@ These are the possible merge conflict points when rebasing. Everything else is i
 | `apps/website/src/features/tracking/store/timer-view-store.ts` | One import; `view` passes through `forkTimerView(...)` in the initial state, the stored value and `setView` |
 | `apps/website/src/pages/shell/WorkspaceTimerPage.tsx` | `ViewTabGroup`/`ViewTab` block replaced by `<ForkViewTabs ... />`; imports adjusted |
 
-New files: `features/tracking/duration-input.ts`, `features/tracking/DurationInput.tsx`, `custom/hidden-nav.ts`, `custom/timer-view.ts`, `custom/ForkViewTabs.tsx`, `custom/TimerInputModeToggle.tsx`, their tests (`*.duration.test.tsx`, `duration-input.test.ts`, `hidden-nav.test.ts`, `custom/timer-view.test.tsx`), `e2e/custom-typed-duration.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
+New files: `features/tracking/duration-input.ts`, `features/tracking/DurationInput.tsx`, `custom/hidden-nav.ts`, `custom/timer-view.ts`, `custom/ForkViewTabs.tsx`, `custom/TimerInputModeToggle.tsx`, `custom/project-save-error.ts`, their tests (`*.duration.test.tsx`, `duration-input.test.ts`, `hidden-nav.test.ts`, `custom/timer-view.test.tsx`, `custom/project-save-error.test.ts`), `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
 
 No upstream test file was changed. Because the calendar view is gone, upstream e2e specs that use it fail on this branch (for example most of `e2e/time-entry-editor.spec.ts` and `VAL-CROSS-001/002` in `e2e/app-shell.spec.ts`); that is expected. The fork's CI runs only `check` and the unit tests.
 
