@@ -12,7 +12,7 @@ import {
   useUpdateProjectMutation,
 } from "../../shared/query/web-shell.ts";
 import { useSession } from "../../shared/session/session-context.tsx";
-import { WebApiError } from "../../shared/api/web-client.ts";
+import { projectSaveErrorMessage } from "../../custom/project-save-error.ts";
 import { TRACK_COLOR_SWATCHES } from "../../shared/lib/project-colors.ts";
 import { ColorSwatchPicker } from "../../shared/ui/ColorSwatchPicker.tsx";
 import { ModalDialog } from "../../shared/ui/ModalDialog.tsx";
@@ -114,7 +114,7 @@ export function ProjectEditorDialog({
       onSuccess?.(mode);
       onClose();
     } catch (err) {
-      toast.error(err instanceof WebApiError ? err.userMessage : t("projectNameAlreadyExists"));
+      toast.error(projectSaveErrorMessage(err, t("projectNameAlreadyExists")));
     }
   }
 

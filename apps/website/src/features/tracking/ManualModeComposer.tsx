@@ -37,7 +37,7 @@ export function ManualModeComposer({
    */
   const effectiveStopDate = (() => {
     if (startDate !== stopDate) return stopDate;
-    if (startTime && stopTime && stopTime <= startTime) {
+    if (startTime && stopTime && stopTime < startTime) {
       const nextDay = new Date(startDate + "T00:00:00Z");
       nextDay.setUTCDate(nextDay.getUTCDate() + 1);
       return nextDay.toISOString().slice(0, 10);

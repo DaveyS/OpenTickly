@@ -121,4 +121,11 @@ describe("ManualModeComposer typed duration", () => {
 
     expect(screen.getByTestId("manual-duration")).toHaveValue(formatClockDuration(105 * 60));
   });
+
+  it("opens at 0:00:00 with the add button disabled, not as a 24-hour entry", () => {
+    render(<ManualModeComposer timezone={TIMEZONE} onAddTimeEntry={vi.fn()} />);
+
+    expect(screen.getByTestId("manual-duration")).toHaveValue(formatClockDuration(0));
+    expect(screen.getByTestId("manual-add-button")).toBeDisabled();
+  });
 });
