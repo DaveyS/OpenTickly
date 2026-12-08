@@ -15,6 +15,7 @@ import {
   ListRowProjectPicker,
   ListRowTagPicker,
 } from "./list-view-inline-editors.tsx";
+import { SHOW_CLOCK_TIMES } from "../../custom/clock-times.ts";
 import {
   formatClockDuration,
   formatEntryRange,
@@ -262,7 +263,7 @@ function ListEntryRowImpl({
         type="button"
       >
         <span className="text-[var(--track-text-muted)]">
-          {formatEntryRange(entry, timezone, timeofdayFormat)}
+          {SHOW_CLOCK_TIMES ? formatEntryRange(entry, timezone, timeofdayFormat) : null}
         </span>
       </button>
 
