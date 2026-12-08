@@ -45,7 +45,11 @@ Hidden: Approvals, Members, Audit Log, Subscription. The list is in `apps/websit
 - The manual bar opens at 0:00:00 instead of 24:00:00. Upstream rolled the stop to the next day when stop time equalled start time; the fork only does that when the stop is earlier than the start, so a 24-hour entry can no longer be added by accident.
 - Creating a project whose name already exists (also archived ones; names are unique per workspace, case-insensitive) now says "Project name already exists" instead of the backend's bare "Bad Request" (`custom/project-save-error.ts`).
 
-### 5. Build and docs (`custom: image workflow and fork docs`)
+### 5. All projects in large workspaces (`custom: load every page of the project list`)
+
+The project list API returns at most 200 projects per page (151 by default), and upstream's frontend only asked for page 1. With more than 151 projects, the ones sorting last were missing everywhere (projects page, search, timer project picker, reports). `custom/fetch-all-pages.ts` fetches pages of 200 until a short page comes back; the shared `useProjectsQuery` uses it. Clients, tags and tasks are not affected for this workspace (clients are not paged; tags and tasks are far below 200).
+
+### 6. Build and docs (`custom: image workflow and fork docs`)
 
 `.github/workflows/custom-image.yml` builds the image on every push to `custom` and pushes it to GHCR, plus these docs.
 
@@ -56,6 +60,7 @@ These are the possible merge conflict points when rebasing. Everything else is i
 | File | Change |
 | --- | --- |
 | `apps/website/src/features/tracking/ManualModeComposer.tsx` | Duration span replaced by `DurationInput`; `stopEdited` state; `handleDurationCommit`; `stopTime <= startTime` → `stopTime < startTime` |
+| `apps/website/src/shared/query/web-shell-projects.ts` | One import; `getProjects` wrapped in `fetchAllPages(...)` with `page`/`per_page` |
 | `apps/website/src/pages/projects/ProjectEditorDialog.tsx` | Error toast uses `projectSaveErrorMessage(...)`; import swapped |
 | `apps/website/src/features/tracking/EditorTimeRow.tsx` | Duration span replaced by `DurationInput` for stopped entries; `applyEditedDuration` |
 | `apps/website/src/pages/mobile/MobileTimeEntryEditor.tsx` | Duration span replaced by `DurationInput` for stopped entries |
@@ -64,9 +69,9 @@ These are the possible merge conflict points when rebasing. Everything else is i
 | `apps/website/src/features/tracking/store/timer-view-store.ts` | One import; `view` passes through `forkTimerView(...)` in the initial state, the stored value and `setView` |
 | `apps/website/src/pages/shell/WorkspaceTimerPage.tsx` | `ViewTabGroup`/`ViewTab` block replaced by `<ForkViewTabs ... />`; imports adjusted |
 
-New files: `features/tracking/duration-input.ts`, `features/tracking/DurationInput.tsx`, `custom/hidden-nav.ts`, `custom/timer-view.ts`, `custom/ForkViewTabs.tsx`, `custom/TimerInputModeToggle.tsx`, `custom/project-save-error.ts`, their tests (`*.duration.test.tsx`, `duration-input.test.ts`, `hidden-nav.test.ts`, `custom/timer-view.test.tsx`, `custom/project-save-error.test.ts`), `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
+New files: `features/tracking/duration-input.ts`, `features/tracking/DurationInput.tsx`, `custom/hidden-nav.ts`, `custom/timer-view.ts`, `custom/ForkViewTabs.tsx`, `custom/TimerInputModeToggle.tsx`, `custom/project-save-error.ts`, `custom/fetch-all-pages.ts`, their tests (`*.duration.test.tsx`, `duration-input.test.ts`, `hidden-nav.test.ts`, `custom/timer-view.test.tsx`, `custom/project-save-error.test.ts`, `custom/fetch-all-pages.test.ts`), `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `e2e/custom-many-projects.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
 
-No upstream test file was changed. Because the calendar view is gone, upstream e2e specs that use it fail on this branch (for example most of `e2e/time-entry-editor.spec.ts` and `VAL-CROSS-001/002` in `e2e/app-shell.spec.ts`); that is expected. The fork's CI runs only `check` and the unit tests.
+No upstream test file was changed. Because the calendar view is gone, upstream e2e specs that use it fail on this branch (for example most of `e2e/time-entry-editor.spec.ts`, `VAL-CROSS-001/002` in `e2e/app-shell.spec.ts`, and specs that click the "List" view radio such as `e2e/list-row-project-and-favorite.spec.ts`); that is expected. The fork's CI runs only `check` and the unit tests.
 
 ## Decisions taken (confirmed by Davey, 7 Dec 2026)
 

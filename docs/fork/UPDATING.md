@@ -37,7 +37,7 @@ cd ~/Development/OpenTickly && vp install --frozen-lockfile && vp run check && v
 With the local backend (`air`) and frontend (`vp run website#dev`) running, also run the fork's e2e spec:
 
 ```bash
-cd ~/Development/OpenTickly && vp run test:e2e:website e2e/custom-typed-duration.spec.ts e2e/custom-project-name-taken.spec.ts
+cd ~/Development/OpenTickly && vp run test:e2e:website e2e/custom-typed-duration.spec.ts e2e/custom-project-name-taken.spec.ts e2e/custom-many-projects.spec.ts
 ```
 
 Upstream specs that use the calendar view fail on this branch by design (see [README.md](README.md#upstream-files-touched)); do not "fix" them.
