@@ -22,6 +22,7 @@ type ProjectPickerWorkspace = {
 };
 
 export function ProjectPickerDropdown({
+  autoFocusSearch,
   currentWorkspaceId,
   isCreatingProject,
   onCreateProject,
@@ -33,6 +34,8 @@ export function ProjectPickerDropdown({
   workspaceName,
   workspaces,
 }: {
+  /** Puts the cursor in the search field when the picker opens. */
+  autoFocusSearch?: boolean;
   currentWorkspaceId?: number;
   isCreatingProject?: boolean;
   onCreateProject?: (name: string, color: string) => Promise<void> | void;
@@ -103,6 +106,7 @@ export function ProjectPickerDropdown({
           </div>
         }
         search={{
+          autoFocus: autoFocusSearch,
           onChange: setSearch,
           placeholder: t("searchByProjectTaskOrClient"),
           value: search,

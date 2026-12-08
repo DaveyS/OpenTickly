@@ -50,6 +50,7 @@ Open https://tickly.dssystems.nl and do one hard reload first: the app ships a s
 - The timer page shows only the list (no Calendar/List/Timesheet switcher).
 - Click the manual mode button left of the play button, type a description, click the duration, type `10m`, press Enter. A 10-minute entry ending now should appear, and the bar should be empty again (0:00:00).
 - No clock times in the bar or the list rows, only a date and durations.
+- Click the project icon on an entry and type right away: the picker's search field already has the cursor.
 - The sidebar no longer shows Approvals, Members, Audit Log, Subscription, Goals or Import.
 
 ## Rollback

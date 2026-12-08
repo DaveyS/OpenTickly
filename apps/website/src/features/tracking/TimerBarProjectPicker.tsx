@@ -98,6 +98,10 @@ export function TimerBarProjectPicker({
       {open ? (
         <div
           className="absolute left-0 top-full z-50 mt-1 w-[280px]"
+          onBlur={(e) => {
+            // Focus starts in the search field, so leaving the picker from there closes it too.
+            if (!containerRef.current?.contains(e.relatedTarget as Node)) setOpen(false);
+          }}
           onMouseDown={(e) => {
             if ((e.target as HTMLElement).tagName !== "INPUT") {
               e.preventDefault();
@@ -105,6 +109,7 @@ export function TimerBarProjectPicker({
           }}
         >
           <ProjectPickerDropdown
+            autoFocusSearch
             onSelect={(projectId) => {
               setOpen(false);
               onProjectSelect(projectId);

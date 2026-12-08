@@ -55,7 +55,11 @@ The project list API returns at most 200 projects per page (151 by default), and
 - With the times hidden, a typed duration ends **now** on the chosen date (today by default); pick another date to log time for an earlier day.
 - After an entry is added, the manual bar starts over: description, project, task, tags and billable are cleared and the duration is back at 0:00:00. If saving fails, everything stays in the bar and a toast says so (`custom/ManualEntryComposer.tsx`).
 
-### 7. Build and docs (`custom: image workflow and fork docs`)
+### 7. Type to search projects (`custom: focus the project picker search field`)
+
+Clicking the project icon on a list row or in the timer bar puts the cursor in the picker's search field, so you can type straight away. Focus leaving the picker (from the search field too) closes it; before, a picker whose search field had focus stayed open after clicking elsewhere. Other project pickers (edit dialog, bulk edit, timesheet) are unchanged: the focus is opt-in through `autoFocusSearch` on `ProjectPickerDropdown`.
+
+### 8. Build and docs (`custom: image workflow and fork docs`)
 
 `.github/workflows/custom-image.yml` builds the image on every push to `custom` and pushes it to GHCR, plus these docs.
 
@@ -66,6 +70,10 @@ These are the possible merge conflict points when rebasing. Everything else is i
 | File | Change |
 | --- | --- |
 | `apps/website/src/features/tracking/ManualModeComposer.tsx` | Duration span replaced by `DurationInput`; `stopEdited` state; `handleDurationCommit`; `stopTime <= startTime` → `stopTime < startTime`; optional `showClockTimes` prop (default `true`) that swaps the time and date fields for one date button |
+| `apps/website/src/shared/ui/PickerDropdown.tsx` | Optional `autoFocus` on the `search` prop, passed to `PickerSearchField`'s `AppInput` |
+| `apps/website/src/features/tracking/bulk-edit-pickers.tsx` | Optional `autoFocusSearch` prop on `ProjectPickerDropdown`, passed as `search.autoFocus` |
+| `apps/website/src/features/tracking/list-view-inline-editors.tsx` | `ListRowProjectPicker`: `autoFocusSearch` and an `onBlur` on the dropdown wrapper that closes it when focus leaves |
+| `apps/website/src/features/tracking/TimerBarProjectPicker.tsx` | Same two changes as the list row picker |
 | `apps/website/src/features/tracking/ListEntryRow.tsx` | One import; the time range text is rendered only when `SHOW_CLOCK_TIMES` |
 | `apps/website/src/shared/query/web-shell-projects.ts` | One import; `getProjects` wrapped in `fetchAllPages(...)` with `page`/`per_page` |
 | `apps/website/src/pages/projects/ProjectEditorDialog.tsx` | Error toast uses `projectSaveErrorMessage(...)`; import swapped |
@@ -76,7 +84,7 @@ These are the possible merge conflict points when rebasing. Everything else is i
 | `apps/website/src/features/tracking/store/timer-view-store.ts` | One import; `view` passes through `forkTimerView(...)` in the initial state, the stored value and `setView` |
 | `apps/website/src/pages/shell/WorkspaceTimerPage.tsx` | `ViewTabGroup`/`ViewTab` block replaced by `<ForkViewTabs ... />`; imports adjusted |
 
-New files: `features/tracking/duration-input.ts`, `features/tracking/DurationInput.tsx`, `custom/hidden-nav.ts`, `custom/timer-view.ts`, `custom/ForkViewTabs.tsx`, `custom/TimerInputModeToggle.tsx`, `custom/project-save-error.ts`, `custom/fetch-all-pages.ts`, `custom/clock-times.ts`, `custom/ManualEntryComposer.tsx`, their tests (`*.duration.test.tsx`, `duration-input.test.ts`, `hidden-nav.test.ts`, `custom/timer-view.test.tsx`, `custom/project-save-error.test.ts`, `custom/fetch-all-pages.test.ts`, `custom/ManualEntryComposer.test.tsx`), `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `e2e/custom-many-projects.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
+New files: `features/tracking/duration-input.ts`, `features/tracking/DurationInput.tsx`, `custom/hidden-nav.ts`, `custom/timer-view.ts`, `custom/ForkViewTabs.tsx`, `custom/TimerInputModeToggle.tsx`, `custom/project-save-error.ts`, `custom/fetch-all-pages.ts`, `custom/clock-times.ts`, `custom/ManualEntryComposer.tsx`, their tests (`*.duration.test.tsx`, `duration-input.test.ts`, `hidden-nav.test.ts`, `custom/timer-view.test.tsx`, `custom/project-save-error.test.ts`, `custom/fetch-all-pages.test.ts`, `custom/ManualEntryComposer.test.tsx`, `custom/project-picker-focus.test.tsx`), `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `e2e/custom-many-projects.spec.ts`, `e2e/custom-project-picker-focus.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
 
 No upstream test file was changed. Because the calendar view is gone, upstream e2e specs that use it fail on this branch (for example most of `e2e/time-entry-editor.spec.ts`, `VAL-CROSS-001/002` in `e2e/app-shell.spec.ts`, and specs that click the "List" view radio such as `e2e/list-row-project-and-favorite.spec.ts`); that is expected. The fork's CI runs only `check` and the unit tests.
 

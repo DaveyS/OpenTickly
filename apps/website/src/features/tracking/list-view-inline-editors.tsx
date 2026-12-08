@@ -269,6 +269,10 @@ export function ListRowProjectPicker({
       {open ? (
         <div
           className="absolute left-0 top-full z-50 mt-1 w-[280px]"
+          onBlur={(e) => {
+            // Focus starts in the search field, so leaving the picker from there closes it too.
+            if (!containerRef.current?.contains(e.relatedTarget as Node)) setOpen(false);
+          }}
           onMouseDown={(e) => {
             // Preserve focus on the trigger button so its onBlur doesn't
             // close the dropdown mid-click — but let INPUT elements (the
@@ -280,6 +284,7 @@ export function ListRowProjectPicker({
           }}
         >
           <ProjectPickerDropdown
+            autoFocusSearch
             onSelect={(projectId) => {
               setOpen(false);
               onProjectChange?.(entry, projectId);
