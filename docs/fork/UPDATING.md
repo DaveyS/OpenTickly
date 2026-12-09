@@ -18,6 +18,8 @@ Read upstream's `CHANGELOG.md` between the two tags:
 cd ~/Development/OpenTickly && git diff OLD_TAG NEW_TAG -- CHANGELOG.md
 ```
 
+Our project-list fix was merged upstream as `46c72809` ([CorrectRoadH/OpenTickly#178](https://github.com/CorrectRoadH/OpenTickly/pull/178), 9 Dec 2026). Once `git merge-base --is-ancestor 46c72809 NEW_TAG` succeeds, drop `custom: load every page of the project list` and point its one import in `web-shell-projects.ts` back to upstream's `shared/query/fetch-all-pages.ts` (same code); then delete `custom/fetch-all-pages.ts`, its test and `e2e/custom-many-projects.spec.ts` (upstream has `e2e/projects-many-pages.spec.ts`).
+
 If upstream now ships typed durations, a way to hide sidebar items or its own manual mode toggle, drop our commit for it (`git rebase -i` is not available to Claude Code, so use `git rebase --onto` around that commit, or revert it) instead of resolving conflicts.
 
 ## 3. Rebase our commits onto the new tag

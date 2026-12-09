@@ -47,6 +47,8 @@ Hidden: Approvals, Members, Audit Log, Subscription, Goals, Import, Billable rat
 
 ### 5. All projects in large workspaces (`custom: load every page of the project list`)
 
+Merged upstream as `46c72809` ([CorrectRoadH/OpenTickly#178](https://github.com/CorrectRoadH/OpenTickly/pull/178)) after `v0.4.9`; this commit goes away at the first update to a tag that contains it (see [UPDATING.md](UPDATING.md#2-read-what-changed)).
+
 The project list API returns at most 200 projects per page (151 by default), and upstream's frontend only asked for page 1. With more than 151 projects, the ones sorting last were missing everywhere (projects page, search, timer project picker, reports). `custom/fetch-all-pages.ts` fetches pages of 200 until a short page comes back; the shared `useProjectsQuery` uses it. Clients, tags and tasks are not affected for this workspace (clients are not paged; tags and tasks are far below 200).
 
 ### 6. Durations only (`custom: durations only, manual bar empties after adding`)
