@@ -21,6 +21,10 @@ interface DurationInputProps {
  * Text field that shows the current duration and accepts a typed one such as
  * `25`, `10m`, `1h30` or `1:25` (see `parseDurationInput`).
  *
+ * Focus empties the field, with the current duration as placeholder, so a click
+ * never puts the cursor between the digits of `0:00:00`. Leaving it empty keeps
+ * the current duration.
+ *
  * Enter or blur commits a valid value. Enter on an invalid value marks the
  * field and keeps the text so it can be fixed; blur or Escape on an invalid
  * value reverts to the current duration without committing anything.
@@ -45,7 +49,7 @@ export function DurationInput({
   function commit(trigger: DurationCommitTrigger) {
     if (draft === null) return;
 
-    if (draft.trim() === display) {
+    if (draft.trim() === "" || draft.trim() === display) {
       reset();
       if (trigger === "enter" && seconds > 0) onCommit(seconds, trigger);
       return;
@@ -76,10 +80,7 @@ export function DurationInput({
         setDraft(event.target.value);
         setInvalid(false);
       }}
-      onFocus={(event) => {
-        setDraft(display);
-        event.currentTarget.select();
-      }}
+      onFocus={() => setDraft("")}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
           event.preventDefault();
@@ -91,6 +92,7 @@ export function DurationInput({
           reset();
         }
       }}
+      placeholder={display}
       spellCheck={false}
       type="text"
       value={draft ?? display}
