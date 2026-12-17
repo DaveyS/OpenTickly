@@ -27,7 +27,7 @@ describe("hidden navigation items (fork)", () => {
       ].sort(),
     );
 
-    const visible = ids(shellNavigationItems(session, (key) => key)).flat();
+    const visible = ids(withoutHiddenNavItems(shellNavigationItems(session, (key) => key))).flat();
 
     for (const key of HIDDEN_NAV_KEYS) {
       expect(visible).not.toContain(key);
@@ -38,7 +38,7 @@ describe("hidden navigation items (fork)", () => {
   });
 
   it("keeps the admin section last, because the shell renders the last section as admin", () => {
-    const sections = shellNavigationItems(session, (key) => key);
+    const sections = withoutHiddenNavItems(shellNavigationItems(session, (key) => key));
 
     expect(sections.at(-1)?.title).toBe("navigation:admin");
     expect(sections.at(-1)?.items.map((item) => item.id)).toEqual(["settings"]);

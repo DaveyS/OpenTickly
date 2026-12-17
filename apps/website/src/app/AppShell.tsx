@@ -20,6 +20,7 @@ import {
   shellNavigationItems,
   splitShellNavigationSections,
 } from "../shared/lib/shell-navigation.ts";
+import { withoutHiddenNavItems } from "../custom/hidden-nav.ts";
 import { UserAvatar } from "../shared/ui/UserAvatar.tsx";
 import {
   buildOrganizationSettingsPath,
@@ -49,7 +50,7 @@ export function AppShell({ children }: AppShellProps): ReactElement {
   const profileQuery = useProfileQuery();
   const updateProfileMutation = useUpdateProfileMutation();
   const updateWebSessionMutation = useUpdateWebSessionMutation();
-  const sections = shellNavigationItems(session, t);
+  const sections = withoutHiddenNavItems(shellNavigationItems(session, t));
   const { adminSection, primarySections } = splitShellNavigationSections(sections);
   const profileName = session.user.fullName || session.user.email || "Profile";
   const { collapsed, toggleSidebar } = useDesktopSidebar();
