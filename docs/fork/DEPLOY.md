@@ -53,6 +53,18 @@ Open https://tickly.dssystems.nl and do one hard reload first: the app ships a s
 - Click the project icon on an entry and type right away: the picker's search field already has the cursor.
 - The sidebar no longer shows Approvals, Members, Audit Log, Subscription, Goals, Import or Billable rates.
 
+## MCP for Claude (since v0.8.0)
+
+The instance serves an MCP endpoint at `https://tickly.dssystems.nl/mcp` (upstream feature since `v0.6.0`, see `docs/mcp/README.md`). OAuth sign-in for clients such as claude.ai only works once the **Site URL** is set to `https://tickly.dssystems.nl` in Instance admin → Settings; without it the discovery endpoints return 503 and `/mcp` takes API tokens only. Changing the Site URL later invalidates every connected app.
+
+Check from outside:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' https://tickly.dssystems.nl/.well-known/oauth-protected-resource/mcp
+```
+
+200 means OAuth is ready; 503 means the Site URL is missing. Connected apps can be revoked under Profile → Connected apps.
+
 ## Rollback
 
 Put the previous image line back in `docker-compose.yml` (for example `ghcr.io/daveys/opentickly:custom-<previous-sha>` or `correctroad/opentickly:<version>`) and run step 4 again. Respect the version rule above: roll back only to an image built on the same or a newer upstream tag. If a migration has to be undone, restore the backup from step 2.
@@ -67,3 +79,4 @@ Put the previous image line back in `docker-compose.yml` (for example `ghcr.io/d
 - 2026-12-08: `v0.4.9-custom.b4eaf9b1` → `v0.4.9-custom.0bdd529b` (project picker search field gets the cursor; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-08-0521.sql.gz`.
 - 2026-12-08: `v0.4.9-custom.0bdd529b` → `v0.4.9-custom.898f435d` (manual bar empties right away, readable duration in the light theme, Billable rates hidden; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-08-1813.sql.gz`.
 - 2026-12-10: `v0.4.9-custom.898f435d` → `v0.4.9-custom.c1a4b9a5` (clicking a duration field empties it; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-10-2107.sql.gz`.
+- 2026-12-17: `v0.4.9-custom.c1a4b9a5` → `v0.8.0-custom.af7e7a6d` (fork rebuilt on upstream v0.8.0: upstream typed durations, MCP endpoint, 2FA, SSO, mobile redesign; migrations 20 → 23). Backup: `/opt/opentickly/backup-before-custom-2026-12-17-2333.sql.gz`. Rolling back to a v0.4.9 image needs that backup restored.
