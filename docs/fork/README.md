@@ -41,7 +41,11 @@ Hidden: Approvals, Members, Audit Log, Subscription, Goals, Import, Billable rat
 
 Clicking any duration field (manual bar, entry editor, mobile) empties it and shows the current duration as placeholder, so the cursor never lands between the zeros of `0:00:00`. Leaving it empty keeps the current duration. This changes upstream's `DurationInput.tsx` (upstream selects the text instead).
 
-### 6. Build and docs (`custom: image workflow and fork docs`, `custom: record server paths and first deploy`)
+### 6. MCP sign-in past the service worker (`custom: let the MCP OAuth endpoints past the service worker`)
+
+Upstream bug in v0.8.0: the service worker answers every browser navigation outside its list of server paths with the app shell, and that list lacks the MCP OAuth endpoints. Connecting Claude then ends on the app's "Page not found" at `/oauth/authorize`. `apps/website/src/sw/routing.ts` now also leaves `/oauth/authorize|token|register|revoke`, `/.well-known/oauth-*` and `/mcp` to the server (the same list as the dev proxy in `vite.config.ts`); `/oauth/consent` stays an app page. Test: `custom/sw-oauth-routing.test.ts`. Drop this commit once upstream's `routing.ts` covers these paths.
+
+### 7. Build and docs (`custom: image workflow and fork docs`, `custom: record server paths and first deploy`)
 
 `.github/workflows/custom-image.yml` builds the image on every push to `custom` and pushes it to GHCR, plus these docs.
 
@@ -62,9 +66,10 @@ These are the possible merge conflict points when rebasing. Everything else is i
 | `apps/website/src/features/tracking/ListEntryRow.tsx` | One import; the time range renders only when `SHOW_CLOCK_TIMES` is true |
 | `apps/website/src/features/tracking/store/timer-view-store.ts` | One import; `view` passes through `forkTimerView(...)` in the initial state, the stored value and `setView` |
 | `apps/website/src/pages/shell/WorkspaceTimerPage.tsx` | `ViewTabGroup`/`ViewTab` block replaced by `<ForkViewTabs ... />`; imports adjusted |
+| `apps/website/src/sw/routing.ts` | `SERVER_PATH_PATTERN` for the MCP OAuth endpoints, checked at the start of `isAppNavigationPath` |
 | `apps/website/src/pages/projects/ProjectEditorDialog.tsx` | Error toast uses `projectSaveErrorMessage(...)`; import swapped |
 
-New files: everything in `apps/website/src/custom/` (`hidden-nav.ts`, `timer-view.ts`, `ForkViewTabs.tsx`, `TimerInputModeToggle.tsx`, `ManualEntryComposer.tsx`, `clock-times.ts`, `project-save-error.ts` and their tests, including `duration-input-focus.test.tsx`), `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
+New files: everything in `apps/website/src/custom/` (`hidden-nav.ts`, `timer-view.ts`, `ForkViewTabs.tsx`, `TimerInputModeToggle.tsx`, `ManualEntryComposer.tsx`, `clock-times.ts`, `project-save-error.ts` and their tests, including `duration-input-focus.test.tsx` and `sw-oauth-routing.test.ts`), `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
 
 No upstream test file was changed. Because the desktop calendar and timesheet views are gone, upstream e2e specs that switch views fail on this branch (most of `e2e/timer-page.spec.ts`, `e2e/time-entry-editor.spec.ts` and `VAL-CROSS-001/002` in `e2e/app-shell.spec.ts`); that is expected. The fork's CI runs only `check` and the unit tests.
 

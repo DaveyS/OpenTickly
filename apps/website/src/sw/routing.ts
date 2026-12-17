@@ -19,6 +19,11 @@ const SERVER_PATH_PREFIXES = [
 
 const SERVER_EXACT_PATHS = new Set(["/healthz", "/readyz"]);
 
+// Fork: MCP OAuth server endpoints (same list as the dev proxy in vite.config.ts).
+// `/oauth/consent` stays an app route. See docs/fork/README.md.
+const SERVER_PATH_PATTERN =
+  /^\/(?:oauth\/(?:authorize|token|register|revoke)|\.well-known\/oauth-(?:authorization-server|protected-resource)|mcp)(?:\/|$)/;
+
 /**
  * True when a navigation should be answered with the precached app shell.
  * Server endpoints and anything that looks like a file (has an extension in
@@ -26,6 +31,7 @@ const SERVER_EXACT_PATHS = new Set(["/healthz", "/readyz"]);
  */
 export function isAppNavigationPath(pathname: string): boolean {
   if (SERVER_EXACT_PATHS.has(pathname)) return false;
+  if (SERVER_PATH_PATTERN.test(pathname)) return false;
   if (SERVER_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false;
   const lastSegment = pathname.slice(pathname.lastIndexOf("/") + 1);
   return !lastSegment.includes(".");
