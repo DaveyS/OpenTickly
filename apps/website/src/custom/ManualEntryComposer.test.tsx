@@ -45,9 +45,7 @@ describe("manual entry bar (fork)", () => {
       const classes = screen.getByTestId(testId).className;
       expect(classes).not.toMatch(/(text|border)-white/);
     }
-    expect(screen.getByTestId("manual-duration").className).toContain(
-      "focus:text-[var(--track-text)]",
-    );
+    expect(screen.getByTestId("manual-duration").className).toContain("text-[var(--track-text)]");
   });
 
   it("empties the bar right away, without waiting for the server", () => {

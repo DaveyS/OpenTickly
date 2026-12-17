@@ -87,7 +87,10 @@ test.describe("Story: type a duration instead of start and stop times", () => {
     );
     await page.getByPlaceholder("What are you working on?").fill("Typed in the bar");
     const durationInput = page.getByTestId("manual-duration");
-    await durationInput.fill("10m");
+    // A click empties the field, so typing never lands between the zeros of 0:00:00.
+    await durationInput.click();
+    await expect(durationInput).toHaveValue("");
+    await page.keyboard.type("10m");
     await durationInput.press("Enter");
     const created = await (await createResponse).json();
 
