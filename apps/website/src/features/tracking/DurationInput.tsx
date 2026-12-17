@@ -20,6 +20,10 @@ type DurationInputProps = {
  * commits a typed duration such as `1.2`, `25`, `1:30`, `1h30` or `1h 30m`.
  * On Enter, invalid input stays in place with `aria-invalid="true"` so the user
  * can fix a typo. On blur or Escape, invalid input reverts and clears the error.
+ *
+ * Fork: focus empties the field, with the current duration as placeholder, so a
+ * click never puts the cursor between the digits of `0:00:00`. Leaving it empty
+ * keeps the current duration.
  */
 export function DurationInput({
   ariaLabel,
@@ -42,7 +46,7 @@ export function DurationInput({
   function commit(trigger: DurationCommitTrigger) {
     if (draft === null) return;
 
-    if (draft.trim() === display) {
+    if (draft.trim() === "" || draft.trim() === display) {
       reset();
       if (trigger === "enter" && seconds > 0) onCommit(seconds, trigger);
       return;
@@ -73,10 +77,7 @@ export function DurationInput({
         setDraft(event.target.value);
         setInvalid(false);
       }}
-      onFocus={(event) => {
-        setDraft(display);
-        event.currentTarget.select();
-      }}
+      onFocus={() => setDraft("")}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
           event.preventDefault();
@@ -88,6 +89,7 @@ export function DurationInput({
           reset();
         }
       }}
+      placeholder={display}
       spellCheck={false}
       type="text"
       value={draft ?? display}

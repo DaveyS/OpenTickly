@@ -5,7 +5,7 @@ import { shellNavigationItems } from "../shared/lib/shell-navigation.ts";
 import { HIDDEN_NAV_KEYS, withoutHiddenNavItems } from "./hidden-nav.ts";
 
 const session = {
-  currentWorkspace: { id: 7 },
+  currentWorkspace: { id: 7, isAdmin: true },
   user: { isInstanceAdmin: false },
 } as unknown as SessionBootstrapViewModel;
 
