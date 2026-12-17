@@ -11,7 +11,7 @@ The `custom` branch is always **one upstream release tag plus our `custom:` comm
 
 ## What the fork changes
 
-Frontend only. No Go code, no database schema, no `openapi/` files, so upstream migrations keep working.
+Almost all frontend. One small Go change in the OAuth server (section 7). No database schema and no `openapi/` files, so upstream migrations keep working.
 
 ### Typed durations: upstream
 
@@ -45,7 +45,11 @@ Clicking any duration field (manual bar, entry editor, mobile) empties it and sh
 
 Upstream bug in v0.8.0: the service worker answers every browser navigation outside its list of server paths with the app shell, and that list lacks the MCP OAuth endpoints. Connecting Claude then ends on the app's "Page not found" at `/oauth/authorize`. `apps/website/src/sw/routing.ts` now also leaves `/oauth/authorize|token|register|revoke`, `/.well-known/oauth-*` and `/mcp` to the server (the same list as the dev proxy in `vite.config.ts`); `/oauth/consent` stays an app page. Test: `custom/sw-oauth-routing.test.ts`. Drop this commit once upstream's `routing.ts` covers these paths.
 
-### 7. Build and docs (`custom: image workflow and fork docs`, `custom: record server paths and first deploy`)
+### 7. Claude accepted as an OAuth client (`custom: accept MCP clients that declare extra grant types`)
+
+Upstream bug in v0.8.0: a client metadata document may only list the grant types `authorization_code` and `refresh_token`. claude.ai's document also lists `urn:ietf:params:oauth:grant-type:jwt-bearer`, so `/oauth/authorize` answered "The application's client_id is not valid." Now a client only needs `authorization_code` (or no `grant_types` at all); grant types the server does not support are ignored. That is safe because the token endpoint only grants `authorization_code` and `refresh_token`. Change: `supportsAuthorizationCode` in `apps/backend/internal/oauthserver/domain/client.go`; test: `domain/custom_claude_client_test.go` (with claude.ai's real document). Run Go tests with `mise exec -- go test ./apps/backend/internal/oauthserver/...`. Drop this commit once upstream accepts claude.ai's document.
+
+### 8. Build and docs (`custom: image workflow and fork docs`, `custom: record server paths and first deploy`)
 
 `.github/workflows/custom-image.yml` builds the image on every push to `custom` and pushes it to GHCR, plus these docs.
 
@@ -66,10 +70,11 @@ These are the possible merge conflict points when rebasing. Everything else is i
 | `apps/website/src/features/tracking/ListEntryRow.tsx` | One import; the time range renders only when `SHOW_CLOCK_TIMES` is true |
 | `apps/website/src/features/tracking/store/timer-view-store.ts` | One import; `view` passes through `forkTimerView(...)` in the initial state, the stored value and `setView` |
 | `apps/website/src/pages/shell/WorkspaceTimerPage.tsx` | `ViewTabGroup`/`ViewTab` block replaced by `<ForkViewTabs ... />`; imports adjusted |
+| `apps/backend/internal/oauthserver/domain/client.go` | Grant type check `subset(..., authorization_code, refresh_token)` replaced by `supportsAuthorizationCode(...)`; unused `grantRefreshToken` constant removed |
 | `apps/website/src/sw/routing.ts` | `SERVER_PATH_PATTERN` for the MCP OAuth endpoints, checked at the start of `isAppNavigationPath` |
 | `apps/website/src/pages/projects/ProjectEditorDialog.tsx` | Error toast uses `projectSaveErrorMessage(...)`; import swapped |
 
-New files: everything in `apps/website/src/custom/` (`hidden-nav.ts`, `timer-view.ts`, `ForkViewTabs.tsx`, `TimerInputModeToggle.tsx`, `ManualEntryComposer.tsx`, `clock-times.ts`, `project-save-error.ts` and their tests, including `duration-input-focus.test.tsx` and `sw-oauth-routing.test.ts`), `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
+New files: everything in `apps/website/src/custom/` (`hidden-nav.ts`, `timer-view.ts`, `ForkViewTabs.tsx`, `TimerInputModeToggle.tsx`, `ManualEntryComposer.tsx`, `clock-times.ts`, `project-save-error.ts` and their tests, including `duration-input-focus.test.tsx` and `sw-oauth-routing.test.ts`), `apps/backend/internal/oauthserver/domain/custom_claude_client_test.go`, `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
 
 No upstream test file was changed. Because the desktop calendar and timesheet views are gone, upstream e2e specs that switch views fail on this branch (most of `e2e/timer-page.spec.ts`, `e2e/time-entry-editor.spec.ts` and `VAL-CROSS-001/002` in `e2e/app-shell.spec.ts`); that is expected. The fork's CI runs only `check` and the unit tests.
 
