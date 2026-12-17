@@ -56,7 +56,7 @@ test.describe("Story: type a duration instead of start and stop times", () => {
     const dialog = page.getByTestId("time-entry-editor-dialog");
     await expect(dialog).toBeVisible();
 
-    const durationInput = dialog.getByTestId("time-entry-editor-duration");
+    const durationInput = dialog.getByTestId("time-entry-editor-duration-input");
     await expect(durationInput).toHaveValue(expectedDuration(30 * 60));
     await durationInput.fill("25m");
     await durationInput.press("Enter");
