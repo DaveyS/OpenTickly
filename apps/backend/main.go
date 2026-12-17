@@ -16,6 +16,7 @@ import (
 
 	"opentoggl/backend/apps/backend/internal/bootstrap"
 	"opentoggl/backend/apps/backend/internal/buildinfo"
+	"opentoggl/backend/apps/backend/internal/custom/clientrepair"
 	instanceadmintransport "opentoggl/backend/apps/backend/internal/instance-admin/transport/http/admin"
 	"opentoggl/backend/apps/backend/internal/platform/migrate"
 )
@@ -59,6 +60,8 @@ func run(args []string) error {
 			return fmt.Errorf("start api startup: %w", err)
 		}
 		return nil
+	case clientrepair.CommandName:
+		return clientrepair.RunCommand(context.Background(), args[1:], os.Getenv, os.Stdout)
 	default:
 		return fmt.Errorf("unknown command %q", commandName(args))
 	}

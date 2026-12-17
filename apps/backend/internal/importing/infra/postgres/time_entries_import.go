@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"opentoggl/backend/apps/backend/internal/custom/clientscope"
 	importingapplication "opentoggl/backend/apps/backend/internal/importing/application"
 
 	"github.com/jackc/pgx/v5"
@@ -78,7 +79,7 @@ func (importer *timeEntryImporter) resolveTimeEntry(
 	if err != nil {
 		return importedTimeEntryRecord{}, err
 	}
-	projectID, err := importer.resolveProject(ctx, entry.ProjectName, clientID)
+	projectID, err := importer.resolveProject(ctx, entry.ProjectName, clientID, entry.ClientName)
 	if err != nil {
 		return importedTimeEntryRecord{}, err
 	}
@@ -150,39 +151,47 @@ func (importer *timeEntryImporter) resolveClient(ctx context.Context, clientName
 	}
 }
 
+// resolveProject finds or creates the project of this client; a project
+// with the same name under another client is never reused (clientscope).
 func (importer *timeEntryImporter) resolveProject(
 	ctx context.Context,
 	projectName string,
 	clientID *int64,
+	clientName string,
 ) (*int64, error) {
 	normalized := strings.TrimSpace(projectName)
 	if normalized == "" {
 		return nil, nil
 	}
-	var projectID int64
-	err := importer.tx.QueryRow(ctx, `
-		select id
-		from catalog_projects
-		where workspace_id = $1 and lower(name) = lower($2)
-	`, importer.workspaceID, normalized).Scan(&projectID)
-	switch {
-	case err == nil:
-		return &projectID, nil
-	case errors.Is(err, pgx.ErrNoRows):
-		err = importer.tx.QueryRow(ctx, `
-			insert into catalog_projects (workspace_id, client_id, name, active, template, recurring, created_by)
-			values ($1, $2, $3, true, false, false, $4)
-			returning id
-		`, importer.workspaceID, clientID, normalized, importer.requestedBy).Scan(&projectID)
-		if err != nil {
-			return nil, fmt.Errorf("create csv project %q: %w", normalized, err)
-		}
-		return &projectID, nil
-	default:
+	var client *string
+	if trimmed := strings.TrimSpace(clientName); trimmed != "" && clientID != nil {
+		client = &trimmed
+	}
+	names := clientscope.ProjectNames(normalized, client)
+	projectID, found, err := clientscope.FindProject(ctx, importer.tx, importer.workspaceID, clientID, names)
+	if err != nil {
 		return nil, fmt.Errorf("resolve csv project %q: %w", normalized, err)
 	}
+	if found {
+		return &projectID, nil
+	}
+	name, err := clientscope.FreeProjectName(ctx, importer.tx, importer.workspaceID, names)
+	if err != nil {
+		return nil, fmt.Errorf("create csv project %q: %w", normalized, err)
+	}
+	err = importer.tx.QueryRow(ctx, `
+		insert into catalog_projects (workspace_id, client_id, name, active, template, recurring, created_by)
+		values ($1, $2, $3, true, false, false, $4)
+		returning id
+	`, importer.workspaceID, clientID, name, importer.requestedBy).Scan(&projectID)
+	if err != nil {
+		return nil, fmt.Errorf("create csv project %q: %w", name, err)
+	}
+	return &projectID, nil
 }
 
+// resolveTask finds or creates the task within this project; a task with
+// the same name in another project is never reused (clientscope).
 func (importer *timeEntryImporter) resolveTask(
 	ctx context.Context,
 	projectID *int64,
@@ -196,28 +205,38 @@ func (importer *timeEntryImporter) resolveTask(
 		return nil, fmt.Errorf("resolve csv task %q: project is required", normalized)
 	}
 
-	var taskID int64
+	var projectName string
+	var clientName *string
 	err := importer.tx.QueryRow(ctx, `
-		select id
-		from catalog_tasks
-		where workspace_id = $1 and project_id = $2 and lower(name) = lower($3)
-	`, importer.workspaceID, *projectID, normalized).Scan(&taskID)
-	switch {
-	case err == nil:
-		return &taskID, nil
-	case errors.Is(err, pgx.ErrNoRows):
-		err = importer.tx.QueryRow(ctx, `
-			insert into catalog_tasks (workspace_id, project_id, name, active, created_by)
-			values ($1, $2, $3, true, $4)
-			returning id
-		`, importer.workspaceID, *projectID, normalized, importer.requestedBy).Scan(&taskID)
-		if err != nil {
-			return nil, fmt.Errorf("create csv task %q: %w", normalized, err)
-		}
-		return &taskID, nil
-	default:
+		select p.name, c.name
+		from catalog_projects p
+		left join catalog_clients c on c.id = p.client_id
+		where p.workspace_id = $1 and p.id = $2
+	`, importer.workspaceID, *projectID).Scan(&projectName, &clientName)
+	if err != nil {
+		return nil, fmt.Errorf("resolve csv task %q: project %d: %w", normalized, *projectID, err)
+	}
+	names := clientscope.TaskNames(normalized, clientName, projectName)
+	taskID, found, err := clientscope.FindTask(ctx, importer.tx, importer.workspaceID, *projectID, names)
+	if err != nil {
 		return nil, fmt.Errorf("resolve csv task %q: %w", normalized, err)
 	}
+	if found {
+		return &taskID, nil
+	}
+	name, err := clientscope.FreeTaskName(ctx, importer.tx, importer.workspaceID, names)
+	if err != nil {
+		return nil, fmt.Errorf("create csv task %q: %w", normalized, err)
+	}
+	err = importer.tx.QueryRow(ctx, `
+		insert into catalog_tasks (workspace_id, project_id, name, active, created_by)
+		values ($1, $2, $3, true, $4)
+		returning id
+	`, importer.workspaceID, *projectID, name, importer.requestedBy).Scan(&taskID)
+	if err != nil {
+		return nil, fmt.Errorf("create csv task %q: %w", name, err)
+	}
+	return &taskID, nil
 }
 
 func (importer *timeEntryImporter) resolveTags(ctx context.Context, tagNames []string) ([]int64, error) {

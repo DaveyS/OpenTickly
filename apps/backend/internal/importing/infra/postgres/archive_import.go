@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"opentoggl/backend/apps/backend/internal/custom/clientscope"
 	importingapplication "opentoggl/backend/apps/backend/internal/importing/application"
 
 	"github.com/jackc/pgx/v5"
@@ -226,9 +227,19 @@ func (importer *archiveImporter) ensureProject(
 	clientID := importer.resolveImportedClientID(project)
 	color := importedProjectColor(project)
 	startDate := importedDatePointer(project.StartDate)
+	// A same-named project of another client is a different project (clientscope).
+	clientName, err := clientscope.ClientName(ctx, importer.tx, clientID)
+	if err != nil {
+		return 0, err
+	}
+	names := clientscope.ProjectNames(project.Name, clientName)
 	if existingID, found, err := importer.findScopedObjectByID(ctx, "catalog_projects", project.ID); err != nil {
 		return 0, err
 	} else if found {
+		name, err := clientscope.ProjectNameFor(ctx, importer.tx, importer.workspaceID, existingID, names)
+		if err != nil {
+			return 0, err
+		}
 		if _, err := importer.tx.Exec(ctx, `
 			update catalog_projects
 			set client_id = $3, name = $4, active = $5, pinned = $6,
@@ -236,7 +247,7 @@ func (importer *archiveImporter) ensureProject(
 				recurring = $12, start_date = $13, estimated_seconds = $14, fixed_fee = $15,
 				currency = $16, rate = $17
 			where workspace_id = $1 and id = $2
-		`, importer.workspaceID, existingID, clientID, strings.TrimSpace(project.Name), project.Active,
+		`, importer.workspaceID, existingID, clientID, name, project.Active,
 			project.Pinned, createdBy, color, project.Billable, project.IsPrivate,
 			project.Template, project.Recurring, startDate, project.EstimatedSeconds, project.FixedFee,
 			project.Currency, project.Rate); err != nil {
@@ -244,23 +255,27 @@ func (importer *archiveImporter) ensureProject(
 		}
 		return existingID, nil
 	}
-	if existingID, found, err := importer.findScopedObjectByName(ctx, "catalog_projects", project.Name); err != nil {
-		return 0, err
+	if existingID, found, err := clientscope.FindProject(ctx, importer.tx, importer.workspaceID, clientID, names); err != nil {
+		return 0, fmt.Errorf("lookup project %q: %w", project.Name, err)
 	} else if found {
 		if _, err := importer.tx.Exec(ctx, `
 			update catalog_projects
-			set client_id = $3, active = $4, pinned = $5, created_by = $6,
-				color = $7, billable = $8, is_private = $9, template = $10, recurring = $11,
-				start_date = $12, estimated_seconds = $13, fixed_fee = $14, currency = $15, rate = $16
+			set active = $3, pinned = $4, created_by = $5,
+				color = $6, billable = $7, is_private = $8, template = $9, recurring = $10,
+				start_date = $11, estimated_seconds = $12, fixed_fee = $13, currency = $14, rate = $15
 			where workspace_id = $1 and id = $2
-		`, importer.workspaceID, existingID, clientID, project.Active, project.Pinned,
+		`, importer.workspaceID, existingID, project.Active, project.Pinned,
 			createdBy, color, project.Billable, project.IsPrivate, project.Template, project.Recurring,
 			startDate, project.EstimatedSeconds, project.FixedFee, project.Currency, project.Rate); err != nil {
 			return 0, fmt.Errorf("update project %d by name: %w", existingID, err)
 		}
 		return existingID, nil
 	}
-	return importer.insertScopedProject(ctx, project, clientID, createdBy, color, startDate)
+	name, err := clientscope.FreeProjectName(ctx, importer.tx, importer.workspaceID, names)
+	if err != nil {
+		return 0, fmt.Errorf("insert project %q: %w", project.Name, err)
+	}
+	return importer.insertScopedProject(ctx, project, name, clientID, createdBy, color, startDate)
 }
 
 func (importer *archiveImporter) insertScopedClient(
@@ -351,12 +366,13 @@ func (importer *archiveImporter) insertTagWithID(
 func (importer *archiveImporter) insertScopedProject(
 	ctx context.Context,
 	project importingapplication.ImportedProject,
+	name string,
 	clientID *int64,
 	createdBy *int64,
 	color string,
 	startDate *time.Time,
 ) (int64, error) {
-	insertedID, inserted, err := importer.insertProjectWithID(ctx, project, clientID, createdBy, color, startDate)
+	insertedID, inserted, err := importer.insertProjectWithID(ctx, project, name, clientID, createdBy, color, startDate)
 	if err != nil {
 		return 0, err
 	}
@@ -371,12 +387,12 @@ func (importer *archiveImporter) insertScopedProject(
 			start_date, estimated_seconds, fixed_fee, currency, rate
 		) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
 		returning id
-	`, importer.workspaceID, clientID, strings.TrimSpace(project.Name), project.Active, project.Pinned,
+	`, importer.workspaceID, clientID, name, project.Active, project.Pinned,
 		createdBy, color, project.Billable, project.IsPrivate, project.Template,
 		project.Recurring, startDate, project.EstimatedSeconds, project.FixedFee, project.Currency,
 		project.Rate).Scan(&insertedID)
 	if err != nil {
-		return 0, fmt.Errorf("insert project %q: %w", project.Name, err)
+		return 0, fmt.Errorf("insert project %q: %w", name, err)
 	}
 	return insertedID, nil
 }
@@ -384,6 +400,7 @@ func (importer *archiveImporter) insertScopedProject(
 func (importer *archiveImporter) insertProjectWithID(
 	ctx context.Context,
 	project importingapplication.ImportedProject,
+	name string,
 	clientID *int64,
 	createdBy *int64,
 	color string,
@@ -398,7 +415,7 @@ func (importer *archiveImporter) insertProjectWithID(
 		) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
 		on conflict do nothing
 		returning id
-	`, project.ID, importer.workspaceID, clientID, strings.TrimSpace(project.Name), project.Active,
+	`, project.ID, importer.workspaceID, clientID, name, project.Active,
 		project.Pinned, createdBy, color, project.Billable, project.IsPrivate,
 		project.Template, project.Recurring, startDate, project.EstimatedSeconds, project.FixedFee,
 		project.Currency, project.Rate).Scan(&insertedID)

@@ -11,7 +11,7 @@ The `custom` branch is always **one upstream release tag plus our `custom:` comm
 
 ## What the fork changes
 
-Almost all frontend. One small Go change in the OAuth server (section 7). No database schema and no `openapi/` files, so upstream migrations keep working.
+Almost all frontend. Small Go changes in the OAuth server (section 7) and the Toggl import (section 9). No database schema and no `openapi/` files, so upstream migrations keep working.
 
 ### Typed durations: upstream
 
@@ -53,6 +53,16 @@ Upstream bug in v0.8.0: a client metadata document may only list the grant types
 
 `.github/workflows/custom-image.yml` builds the image on every push to `custom` and pushes it to GHCR, plus these docs.
 
+### 9. Same-named projects of different clients (`custom: keep same-named projects of different clients apart`)
+
+Upstream bug in v0.8.0: Toggl allows one project called "Algemeen" per client, but OpenTickly allows a project name, and a task name, only once per workspace (unique indexes `catalog_projects_workspace_name_key` and `catalog_tasks_workspace_name_key`). The CSV import looked projects up by name only, so every client's "Algemeen" entries ended up under the first client's "Algemeen", without an error. The archive import did the same and also overwrote that project's client with the last one it saw.
+
+Without changing the schema, the fork gives a same-named project of another client the client in its name, as you would type it by hand: "Algemeen" (Happy Kids) and "Algemeen (Arx Groep)", or "Algemeen (no client)". Tasks follow the same rule within their project: "Overleg (Arx Groep)", and otherwise "Overleg (<project>)". The import reuses a project or task that already carries one of these names for the right client, so a project made by hand is found too. The rule is in `apps/backend/internal/custom/clientscope/names.go`; tests in `apps/backend/internal/importing/infra/postgres/custom_client_scoped_import_test.go`. Run Go tests with `mise exec -- go test ./apps/backend/internal/importing/... ./apps/backend/internal/custom/...`.
+
+Data imported before this fix: [REPAIR-CLIENT-PROJECTS.md](REPAIR-CLIENT-PROJECTS.md), the one-off `opentoggl repair-client-projects` command (dry run by default; code in `apps/backend/internal/custom/clientrepair/`).
+
+Drop this commit once upstream keeps project names unique per client (and task names per project); the repair command can go with it after it has run.
+
 ### Dropped on the move to v0.8.0
 
 Upstream now ships these itself, so the fork commits were dropped: the typed duration parser and editor fields (upstream #179), loading every page of the project list (our upstream PR #178), and the project picker search field getting focus (upstream #159, which also closes the picker when focus leaves it).
@@ -73,8 +83,11 @@ These are the possible merge conflict points when rebasing. Everything else is i
 | `apps/backend/internal/oauthserver/domain/client.go` | Grant type check `subset(..., authorization_code, refresh_token)` replaced by `supportsAuthorizationCode(...)`; unused `grantRefreshToken` constant removed |
 | `apps/website/src/sw/routing.ts` | `SERVER_PATH_PATTERN` for the MCP OAuth endpoints, checked at the start of `isAppNavigationPath` |
 | `apps/website/src/pages/projects/ProjectEditorDialog.tsx` | Error toast uses `projectSaveErrorMessage(...)`; import swapped |
+| `apps/backend/internal/importing/infra/postgres/time_entries_import.go` | `resolveProject` and `resolveTask` look up and name through `clientscope` (project per client, task per project); `resolveProject` takes the client name |
+| `apps/backend/internal/importing/infra/postgres/archive_import.go` | `ensureProject`: names through `clientscope`, the by-name lookup no longer overwrites another client's project; `insertScopedProject`/`insertProjectWithID` take the name |
+| `apps/backend/main.go` | One import; `case clientrepair.CommandName` in `run` |
 
-New files: everything in `apps/website/src/custom/` (`hidden-nav.ts`, `timer-view.ts`, `ForkViewTabs.tsx`, `TimerInputModeToggle.tsx`, `ManualEntryComposer.tsx`, `clock-times.ts`, `project-save-error.ts` and their tests, including `duration-input-focus.test.tsx` and `sw-oauth-routing.test.ts`), `apps/backend/internal/oauthserver/domain/custom_claude_client_test.go`, `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
+New files: everything in `apps/website/src/custom/` (`hidden-nav.ts`, `timer-view.ts`, `ForkViewTabs.tsx`, `TimerInputModeToggle.tsx`, `ManualEntryComposer.tsx`, `clock-times.ts`, `project-save-error.ts` and their tests, including `duration-input-focus.test.tsx` and `sw-oauth-routing.test.ts`), `apps/backend/internal/oauthserver/domain/custom_claude_client_test.go`, `apps/backend/internal/custom/` (`clientscope`, `clientrepair`), `apps/backend/internal/importing/infra/postgres/custom_client_scoped_import_test.go`, `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
 
 No upstream test file was changed. Because the desktop calendar and timesheet views are gone, upstream e2e specs that switch views fail on this branch (most of `e2e/timer-page.spec.ts`, `e2e/time-entry-editor.spec.ts` and `VAL-CROSS-001/002` in `e2e/app-shell.spec.ts`); that is expected. The fork's CI runs only `check` and the unit tests.
 
