@@ -10,14 +10,14 @@ Image: `ghcr.io/daveys/opentickly:custom`. Every build is also tagged `custom-<s
 cd /opt/opentickly && docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' opentickly
 ```
 
-Upstream images show `v0.4.9`; custom images show `v0.4.9-custom.<sha>`.
+Upstream images show the tag (`v0.8.0`); custom images show `<tag>-custom.<sha>`.
 
 **Version rule:** never deploy a custom image built on an older upstream tag than the one that last ran against this database. Migrations only go forward.
 
 ## 2. Back up the database
 
 ```bash
-cd /opt/opentickly && docker compose exec -T postgres pg_dump -U postgres opentoggl | gzip > backup-before-custom-$(date +%F).sql.gz
+cd /opt/opentickly && docker compose exec -T postgres pg_dump -U postgres opentoggl | gzip > backup-before-custom-$(date +%F-%H%M).sql.gz
 ```
 
 ## 3. Point compose at the custom image (first time only)
@@ -48,9 +48,10 @@ Open https://tickly.dssystems.nl and do one hard reload first: the app ships a s
 
 - Log in.
 - The timer page shows only the list (no Calendar/List/Timesheet switcher).
-- Click the manual mode button left of the play button, type a description, click the duration, type `10m`, press Enter. A 10-minute entry ending now should appear, and the bar should be empty again (0:00:00).
+- Click the manual mode button left of the play button, type a description, click the duration (it empties), type `10m`, press Enter. A 10-minute entry ending now should appear, and the bar should be empty again (0:00:00) right after Enter. In the light theme the duration stays readable while typing.
 - No clock times in the bar or the list rows, only a date and durations.
-- The sidebar no longer shows Approvals, Members, Audit Log, Subscription, Goals or Import.
+- Click the project icon on an entry and type right away: the picker's search field already has the cursor.
+- The sidebar no longer shows Approvals, Members, Audit Log, Subscription, Goals, Import or Billable rates.
 
 ## Rollback
 
@@ -59,3 +60,10 @@ Put the previous image line back in `docker-compose.yml` (for example `ghcr.io/d
 ## Deploy log
 
 - 2026-12-07: first deploy. Upgraded from upstream `0.4.8` to `v0.4.9-custom.cd4575af` (migration 19 → 20). Backup: `/opt/opentickly/backup-before-custom-2026-12-07.sql.gz`; previous compose file: `/opt/opentickly/docker-compose.yml.bak`.
+- 2026-12-08: `v0.4.9-custom.cd4575af` → `v0.4.9-custom.4a80d938` (manual mode toggle, list-only timer page; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-08-0002.sql.gz`.
+- 2026-12-08: `v0.4.9-custom.4a80d938` → `v0.4.9-custom.78472c0c` (manual bar opens at 0:00:00, clear message for duplicate project names; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-08-0141.sql.gz`.
+- 2026-12-08: `v0.4.9-custom.78472c0c` → `v0.4.9-custom.16d480b4` (all projects load in workspaces with more than 151 projects; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-08-0154.sql.gz`.
+- 2026-12-08: `v0.4.9-custom.16d480b4` → `v0.4.9-custom.b4eaf9b1` (durations only, manual bar empties after adding, Goals and Import hidden; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-08-0457.sql.gz`.
+- 2026-12-08: `v0.4.9-custom.b4eaf9b1` → `v0.4.9-custom.0bdd529b` (project picker search field gets the cursor; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-08-0521.sql.gz`.
+- 2026-12-08: `v0.4.9-custom.0bdd529b` → `v0.4.9-custom.898f435d` (manual bar empties right away, readable duration in the light theme, Billable rates hidden; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-08-1813.sql.gz`.
+- 2026-12-10: `v0.4.9-custom.898f435d` → `v0.4.9-custom.c1a4b9a5` (clicking a duration field empties it; no migration). Backup: `/opt/opentickly/backup-before-custom-2026-12-10-2107.sql.gz`.

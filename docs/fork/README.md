@@ -5,49 +5,49 @@ Personal fork of [CorrectRoadH/OpenTickly](https://github.com/CorrectRoadH/OpenT
 The `custom` branch is always **one upstream release tag plus our `custom:` commits on top**. It is never based on upstream `main`. Fork docs live in `docs/fork/` only, so they never conflict with upstream docs.
 
 - Image: `ghcr.io/daveys/opentickly:custom` (rollback tags: `custom-<short-sha>`)
-- Image version label: `<base tag>-custom.<short-sha>`, for example `v0.4.9-custom.7d41cbd5`
-- Base tag: `git describe --tags --abbrev=0 --match 'v*' --exclude '*-nightly*' custom` (first base: `v0.4.9`)
+- Image version label: `<base tag>-custom.<short-sha>`, for example `v0.8.0-custom.ddf4fed7`
+- Base tag: `git describe --tags --abbrev=0 --match 'v*' --exclude '*-nightly*' custom` (now `v0.8.0`; before 17 Dec 2026 `v0.4.9`, kept on branch `custom-v0.4.9-backup`)
 - Deploying: [DEPLOY.md](DEPLOY.md). Updating to a new upstream release: [UPDATING.md](UPDATING.md).
 
 ## What the fork changes
 
 Frontend only. No Go code, no database schema, no `openapi/` files, so upstream migrations keep working.
 
-### 1. Typed durations (`custom: typed duration input in manual composer and editor`)
+### Typed durations: upstream
 
-Type a duration instead of setting start and stop times.
+Since `v0.5.0` upstream has typed durations in the manual bar and the entry editor: `25` is 25 minutes, `1.5` is 1.5 hours, `1:30` is h:mm, and `1h`, `1h 30m`, `25m` add up. The fork's own parser and its Dutch units (`1u`) were dropped in favour of upstream's on 17 Dec 2026. The fork only changes how the field behaves on focus (below).
 
-| Input | Meaning |
-| --- | --- |
-| `25` | 25 minutes (a bare number is minutes) |
-| `25m`, `25 min`, `25 minutes` | 25 minutes |
-| `1h25m`, `1h 25 m`, `1h25` | 1 hour 25 minutes |
-| `1:25` | 1 hour 25 minutes (h:mm) |
-| `0:25:00` | 25 minutes (h:mm:ss) |
-| `1.5h`, `1,5h` | 1 hour 30 minutes |
-| `1u`, `1 uur`, `15 min` | Dutch unit words work too |
+### 1. Hidden sidebar items (`custom: hide unused sidebar items`, `custom: hide sidebar items in the shell, not in the nav list`)
 
-- **Manual entry bar** (timer bar in manual mode): the duration next to the plus button is a text field. A typed duration ends at the stop time you set by hand, or **now** if you did not touch the stop time, and moves the start back (also across midnight). Enter adds the entry right away, so the flow is: type a description, click the duration, type `25`, Enter. Invalid input gets a red border and changes nothing. The bar's time fields have minute precision, so durations are rounded to whole minutes there.
-- **Entry editor** (desktop dialog and mobile editor): for stopped entries the duration is editable. It keeps the start and moves the stop. Running entries stay read-only.
-- The timesheet grid keeps upstream's own rule (bare number = hours).
+Hidden: Approvals, Members, Audit Log, Subscription, Goals, Import, Billable rates. The list is in `apps/website/src/custom/hidden-nav.ts`; `AppShell.tsx` applies it to upstream's navigation list, so upstream's own member filtering in `shell-navigation.ts` stays untouched. Only the menu entries are hidden; every page is still reachable by URL. Do not hide `settings`: the shell renders the last section as the admin section. The mobile layout has its own tab bar (Timer, Calendar, Report, Me) and is not affected.
 
-### 2. Hidden sidebar items (`custom: hide unused sidebar items`)
+### 2. Manual mode toggle and list-only timer page (`custom: manual mode toggle and list-only timer page`)
 
-Hidden: Approvals, Members, Audit Log, Subscription. The list is in `apps/website/src/custom/hidden-nav.ts`. Only the menu entries are hidden; every page is still reachable by URL and nothing was deleted. Do not hide `settings`: the shell renders the last section as the admin section. The mobile tab bar has its own list without these items.
+- The button that switches the timer bar between timer and manual mode is back (upstream removed it in `bc6975da`). It sits left of the play button, or left of the date in manual mode, and is hidden while a timer runs.
+- The desktop timer page only shows the list view. The Calendar/List/Timesheet switcher is gone, and a stored calendar or timesheet preference falls back to the list. The allowed views are in `apps/website/src/custom/timer-view.ts` (`FORK_TIMER_VIEWS`); add `"calendar"` or `"timesheet"` back there and the switcher returns with those views. The mobile calendar tab is upstream's and stays.
 
-### 3. Manual mode toggle and list-only timer page (`custom: manual mode toggle and list-only timer page`)
+### 3. Small fixes (`custom: empty manual bar and duplicate project name message`)
 
-- The button that switches the timer bar between timer and manual mode is back (upstream removed it in `bc6975da`). It sits left of the play button, or left of the start time in manual mode, and is hidden while a timer runs. Manual mode is where the typed duration field lives.
-- The timer page only shows the list view. The Calendar/List/Timesheet switcher is gone, and a stored calendar or timesheet preference falls back to the list. The allowed views are in `apps/website/src/custom/timer-view.ts` (`FORK_TIMER_VIEWS`); add `"calendar"` or `"timesheet"` back there and the switcher returns with those views.
+- The manual bar opens at 0:00:00 instead of 24:00:00. Upstream rolls the stop to the next day when stop time equals start time; the fork only does that when the stop is earlier than the start.
+- Creating a project whose name already exists (also archived ones; names are unique per workspace, case-insensitive) says "Project name already exists" instead of the backend's bare "Bad Request" (`custom/project-save-error.ts`).
 
-### 4. Small fixes (`custom: empty manual bar and duplicate project name message`)
+### 4. Durations only, bar empties right away (`custom: durations only, manual bar empties right away`)
 
-- The manual bar opens at 0:00:00 instead of 24:00:00. Upstream rolled the stop to the next day when stop time equalled start time; the fork only does that when the stop is earlier than the start, so a 24-hour entry can no longer be added by accident.
-- Creating a project whose name already exists (also archived ones; names are unique per workspace, case-insensitive) now says "Project name already exists" instead of the backend's bare "Bad Request" (`custom/project-save-error.ts`).
+- No clock times on the desktop timer page. The manual bar shows one date button and the duration; an entry ends now on the chosen date (or at the same moment of another day). List rows show only the duration. The switch is `SHOW_CLOCK_TIMES` in `custom/clock-times.ts`. The entry editor and the mobile layout still show start and stop times.
+- After adding an entry the bar empties at once (description, project, tags, billable and duration). If saving fails, the bar gets its contents back with an error, unless something new was already typed (`custom/ManualEntryComposer.tsx`).
+- The manual bar uses theme colours, so the duration stays readable in the light theme.
 
-### 5. Build and docs (`custom: image workflow and fork docs`)
+### 5. Duration field empties on click (`custom: empty the duration field on click`)
+
+Clicking any duration field (manual bar, entry editor, mobile) empties it and shows the current duration as placeholder, so the cursor never lands between the zeros of `0:00:00`. Leaving it empty keeps the current duration. This changes upstream's `DurationInput.tsx` (upstream selects the text instead).
+
+### 6. Build and docs (`custom: image workflow and fork docs`, `custom: record server paths and first deploy`)
 
 `.github/workflows/custom-image.yml` builds the image on every push to `custom` and pushes it to GHCR, plus these docs.
+
+### Dropped on the move to v0.8.0
+
+Upstream now ships these itself, so the fork commits were dropped: the typed duration parser and editor fields (upstream #179), loading every page of the project list (our upstream PR #178), and the project picker search field getting focus (upstream #159, which also closes the picker when focus leaves it).
 
 ## Upstream files touched
 
@@ -55,26 +55,29 @@ These are the possible merge conflict points when rebasing. Everything else is i
 
 | File | Change |
 | --- | --- |
-| `apps/website/src/features/tracking/ManualModeComposer.tsx` | Duration span replaced by `DurationInput`; `stopEdited` state; `handleDurationCommit`; `stopTime <= startTime` → `stopTime < startTime` |
-| `apps/website/src/pages/projects/ProjectEditorDialog.tsx` | Error toast uses `projectSaveErrorMessage(...)`; import swapped |
-| `apps/website/src/features/tracking/EditorTimeRow.tsx` | Duration span replaced by `DurationInput` for stopped entries; `applyEditedDuration` |
-| `apps/website/src/pages/mobile/MobileTimeEntryEditor.tsx` | Duration span replaced by `DurationInput` for stopped entries |
-| `apps/website/src/shared/lib/shell-navigation.ts` | One import; the returned list is wrapped in `withoutHiddenNavItems(...)` |
-| `apps/website/src/features/tracking/TimerComposerBar.tsx` | One import; `<TimerInputModeToggle />` at the start of the right-hand button group |
+| `apps/website/src/app/AppShell.tsx` | One import; `shellNavigationItems(...)` wrapped in `withoutHiddenNavItems(...)` |
+| `apps/website/src/features/tracking/ManualModeComposer.tsx` | `showClockTimes` prop: without clock times one `DatePickerButton` (`manual-date-button`) replaces the start/stop inputs, date buttons and arrow; `text-white`/`border-white` classes replaced by theme variables; `stopTime <= startTime` → `stopTime < startTime` |
+| `apps/website/src/features/tracking/DurationInput.tsx` | Focus sets the draft to `""` with `placeholder={display}`; an empty draft counts as unchanged |
+| `apps/website/src/features/tracking/TimerComposerBar.tsx` | Imports; `<TimerInputModeToggle />` before the manual composer; `ManualEntryComposer` instead of `ManualModeComposer`; `onAddTimeEntry` returns the `mutateAsync` promise |
+| `apps/website/src/features/tracking/ListEntryRow.tsx` | One import; the time range renders only when `SHOW_CLOCK_TIMES` is true |
 | `apps/website/src/features/tracking/store/timer-view-store.ts` | One import; `view` passes through `forkTimerView(...)` in the initial state, the stored value and `setView` |
 | `apps/website/src/pages/shell/WorkspaceTimerPage.tsx` | `ViewTabGroup`/`ViewTab` block replaced by `<ForkViewTabs ... />`; imports adjusted |
+| `apps/website/src/pages/projects/ProjectEditorDialog.tsx` | Error toast uses `projectSaveErrorMessage(...)`; import swapped |
 
-New files: `features/tracking/duration-input.ts`, `features/tracking/DurationInput.tsx`, `custom/hidden-nav.ts`, `custom/timer-view.ts`, `custom/ForkViewTabs.tsx`, `custom/TimerInputModeToggle.tsx`, `custom/project-save-error.ts`, their tests (`*.duration.test.tsx`, `duration-input.test.ts`, `hidden-nav.test.ts`, `custom/timer-view.test.tsx`, `custom/project-save-error.test.ts`), `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
+New files: everything in `apps/website/src/custom/` (`hidden-nav.ts`, `timer-view.ts`, `ForkViewTabs.tsx`, `TimerInputModeToggle.tsx`, `ManualEntryComposer.tsx`, `clock-times.ts`, `project-save-error.ts` and their tests, including `duration-input-focus.test.tsx`), `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
 
-No upstream test file was changed. Because the calendar view is gone, upstream e2e specs that use it fail on this branch (for example most of `e2e/time-entry-editor.spec.ts` and `VAL-CROSS-001/002` in `e2e/app-shell.spec.ts`); that is expected. The fork's CI runs only `check` and the unit tests.
+No upstream test file was changed. Because the desktop calendar and timesheet views are gone, upstream e2e specs that switch views fail on this branch (most of `e2e/timer-page.spec.ts`, `e2e/time-entry-editor.spec.ts` and `VAL-CROSS-001/002` in `e2e/app-shell.spec.ts`); that is expected. The fork's CI runs only `check` and the unit tests.
 
-## Decisions taken (confirmed by Davey, 7 Dec 2026)
+## Decisions taken (confirmed by Davey)
 
-1. A bare number means minutes (`25` = 25 minutes). `1:25` is h:mm. Seconds are not needed in practice, but `45s` and `0:10:00` are accepted.
-2. In the manual bar a typed duration ends the entry at the stop time and moves the start back. If the stop time was never touched, the entry ends now (the bar's stop time is otherwise frozen at the moment the bar was opened).
-3. Hidden sidebar items: approvals, members, auditLog, subscription. `import` stays until the Toggl migration is done.
-4. Timer page: list view only; the manual/automatic toggle comes back (7 Dec 2026).
-5. Base tag `v0.4.9`; the VPS ran `correctroad/opentickly:latest`, which had the same digest as `0.4.9` on 7 Dec 2026. Image built for `linux/amd64` (VPS is `x86_64`).
+1. A bare number means minutes (`25` = 25 minutes), `1:25` is h:mm, `1h 30m` works. Dutch units are not needed (17 Dec 2026), so upstream's parser is used.
+2. A typed duration in the manual bar ends the entry now, on the chosen date.
+3. Hidden sidebar items: approvals, members, auditLog, subscription, goals, import, billableRates.
+4. Timer page: list view only, with the manual/automatic toggle (7 Dec 2026).
+5. Durations only on the timer page, no clock times; the bar empties right away after adding (8 Dec 2026).
+6. Keep the fork's own fixes on top of each new upstream release (17 Dec 2026).
+7. The MCP endpoint (`/mcp`, since `v0.6.0`) is wanted, so Claude can build client reports from the time entries (17 Dec 2026).
+8. Image built for `linux/amd64` (VPS is `x86_64`).
 
 ## Repository setup
 

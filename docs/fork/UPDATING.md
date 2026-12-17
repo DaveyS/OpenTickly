@@ -18,13 +18,19 @@ Read upstream's `CHANGELOG.md` between the two tags:
 cd ~/Development/OpenTickly && git diff OLD_TAG NEW_TAG -- CHANGELOG.md
 ```
 
-If upstream now ships typed durations, a way to hide sidebar items or its own manual mode toggle, drop our commit for it (`git rebase -i` is not available to Claude Code, so use `git rebase --onto` around that commit, or revert it) instead of resolving conflicts.
+Also read the release notes on GitHub (`gh release view NEW_TAG -R CorrectRoadH/OpenTickly`): they list upgrade notes such as new migrations or settings.
+
+If upstream now ships something a fork commit does (a way to hide sidebar items, its own manual mode toggle, list-only timer page), drop our commit for it instead of resolving conflicts. Check with the fork's own tests: put the fork test back on top of the new tag and run it against upstream's code; if it passes, upstream covers it.
+
+Migrations only go forward. Check which ones the new tag adds (`git diff --stat OLD_TAG NEW_TAG -- apps/backend/internal/platform/migrate/migrations`) and mention them before deploying: after the deploy, the previous image can no longer run against this database without restoring the backup.
 
 ## 3. Rebase our commits onto the new tag
 
 ```bash
-cd ~/Development/OpenTickly && git switch custom && git rebase --onto NEW_TAG OLD_TAG custom
+cd ~/Development/OpenTickly && git branch custom-OLD_TAG-backup custom && git switch custom && git rebase --onto NEW_TAG OLD_TAG custom
 ```
+
+With many upstream changes it is easier to build a fresh branch: `git switch -c custom-NEW_TAG NEW_TAG`, `git cherry-pick` the `custom:` commits one by one (skip the deploy-log commits and the dropped ones, and take the latest docs and deploy log from the backup branch), then point `custom` at it with `git branch -f custom custom-NEW_TAG`. That is how the move to `v0.8.0` was done.
 
 On a conflict, the fix is almost always "re-apply our few lines to the new upstream version of the file". The touched upstream files and what changed in each are listed in [README.md](README.md#upstream-files-touched). Never keep an old copy of an upstream file.
 
@@ -37,10 +43,10 @@ cd ~/Development/OpenTickly && vp install --frozen-lockfile && vp run check && v
 With the local backend (`air`) and frontend (`vp run website#dev`) running, also run the fork's e2e spec:
 
 ```bash
-cd ~/Development/OpenTickly && vp run test:e2e:website e2e/custom-typed-duration.spec.ts e2e/custom-project-name-taken.spec.ts
+cd ~/Development/OpenTickly && vp run test:e2e:website e2e/custom-typed-duration.spec.ts e2e/custom-project-name-taken.spec.ts e2e/project-duration-display.spec.ts
 ```
 
-Upstream specs that use the calendar view fail on this branch by design (see [README.md](README.md#upstream-files-touched)); do not "fix" them.
+Upstream renames test ids now and then (for example `time-entry-editor-duration` became `time-entry-editor-duration-input`); fix the fork spec, not the app. Upstream specs that use the calendar view fail on this branch by design (see [README.md](README.md#upstream-files-touched)); do not "fix" them.
 
 ## 5. Push
 
