@@ -30,7 +30,7 @@ Migrations only go forward. Check which ones the new tag adds (`git diff --stat 
 cd ~/Development/OpenTickly && git branch custom-OLD_TAG-backup custom && git switch custom && git rebase --onto NEW_TAG OLD_TAG custom
 ```
 
-With many upstream changes it is easier to build a fresh branch: `git switch -c custom-NEW_TAG NEW_TAG`, `git cherry-pick` the `custom:` commits one by one (skip the deploy-log commits and the dropped ones, and take the latest docs and deploy log from the backup branch), then point `custom` at it with `git branch -f custom custom-NEW_TAG`. That is how the move to `v0.8.0` was done.
+With many upstream changes it is easier to build a fresh branch: `git switch -c custom-NEW_TAG NEW_TAG`, `git cherry-pick` the `custom:` commits one by one (skip the deploy-log commits and the dropped ones, and take the latest docs and deploy log from the backup branch), then point `custom` at it with `git branch -f custom custom-NEW_TAG`. That is how the moves to `v0.8.0` and `v0.10.0` were done.
 
 On a conflict, the fix is almost always "re-apply our few lines to the new upstream version of the file". The touched upstream files and what changed in each are listed in [README.md](README.md#upstream-files-touched). Never keep an old copy of an upstream file.
 

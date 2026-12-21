@@ -5,8 +5,8 @@ Personal fork of [CorrectRoadH/OpenTickly](https://github.com/CorrectRoadH/OpenT
 The `custom` branch is always **one upstream release tag plus our `custom:` commits on top**. It is never based on upstream `main`. Fork docs live in `docs/fork/` only, so they never conflict with upstream docs.
 
 - Image: `ghcr.io/daveys/opentickly:custom` (rollback tags: `custom-<short-sha>`)
-- Image version label: `<base tag>-custom.<short-sha>`, for example `v0.8.0-custom.ddf4fed7`
-- Base tag: `git describe --tags --abbrev=0 --match 'v*' --exclude '*-nightly*' custom` (now `v0.8.0`; before 17 Dec 2026 `v0.4.9`, kept on branch `custom-v0.4.9-backup`)
+- Image version label: `<base tag>-custom.<short-sha>`, for example `v0.10.0-custom.ddf4fed7`
+- Base tag: `git describe --tags --abbrev=0 --match 'v*' --exclude '*-nightly*' custom` (now `v0.10.0`; before 21 Dec 2026 `v0.8.0`, kept on branch `custom-v0.8.0-backup`; before 17 Dec 2026 `v0.4.9`, kept on branch `custom-v0.4.9-backup`)
 - Deploying: [DEPLOY.md](DEPLOY.md). Updating to a new upstream release: [UPDATING.md](UPDATING.md).
 
 ## What the fork changes
@@ -29,7 +29,7 @@ Hidden: Approvals, Members, Audit Log, Subscription, Goals, Import, Billable rat
 ### 3. Small fixes (`custom: empty manual bar and duplicate project name message`)
 
 - The manual bar opens at 0:00:00 instead of 24:00:00. Upstream rolls the stop to the next day when stop time equals start time; the fork only does that when the stop is earlier than the start.
-- Creating a project whose name already exists (also archived ones; names are unique per workspace, case-insensitive) says "Project name already exists" instead of the backend's bare "Bad Request" (`custom/project-save-error.ts`).
+- Creating a project whose name already exists for that client (also archived ones; since `v0.9.0` names are unique per client, case-insensitive) says "Project name already exists" instead of the backend's bare "Bad Request" (`custom/project-save-error.ts`).
 
 ### 4. Durations only, bar empties right away (`custom: durations only, manual bar empties right away`)
 
@@ -48,6 +48,13 @@ Clicking any duration field (manual bar, entry editor, mobile) empties it and sh
 ### Dropped on the move to v0.8.0
 
 Upstream now ships these itself, so the fork commits were dropped: the typed duration parser and editor fields (upstream #179), loading every page of the project list (our upstream PR #178), and the project picker search field getting focus (upstream #159, which also closes the picker when focus leaves it).
+
+### Dropped on the move to v0.10.0
+
+Our upstream PRs #197 and #198 were merged into `v0.9.0`, so these fork commits were dropped (they stay on `custom-v0.8.0-backup`):
+
+- `custom: let the MCP OAuth endpoints past the service worker` and `custom: accept MCP clients that declare extra grant types` (Claude's MCP sign-in).
+- `custom: keep same-named projects of different clients apart`, with the one-off `repair-client-projects` command. The fork solved it by adding the client to the name ("Algemeen (Arx Groep)"); upstream lets each client have its own "Algemeen", like Toggl. The projects and tasks the fork had renamed got their plain names back on 21 Dec 2026 (see DEPLOY.md). `REPAIR-CLIENT-PROJECTS.md` describes that old repair.
 
 ## Upstream files touched
 
@@ -78,6 +85,7 @@ No upstream test file was changed. Because the desktop calendar and timesheet vi
 6. Keep the fork's own fixes on top of each new upstream release (17 Dec 2026).
 7. The MCP endpoint (`/mcp`, since `v0.6.0`) is wanted, so Claude can build client reports from the time entries (17 Dec 2026).
 8. Image built for `linux/amd64` (VPS is `x86_64`).
+9. Same-named projects of different clients keep the plain name, as in Toggl (upstream since `v0.9.0`); the fork's "(client)" names were renamed back (21 Dec 2026).
 
 ## Repository setup
 
