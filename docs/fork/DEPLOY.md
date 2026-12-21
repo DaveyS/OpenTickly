@@ -10,7 +10,7 @@ Image: `ghcr.io/daveys/opentickly:custom`. Every build is also tagged `custom-<s
 cd /opt/opentickly && docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.version" }}' opentickly
 ```
 
-Upstream images show the tag (`v0.8.0`); custom images show `<tag>-custom.<sha>`.
+Upstream images show the tag (`v0.10.0`); custom images show `<tag>-custom.<sha>`.
 
 **Version rule:** never deploy a custom image built on an older upstream tag than the one that last ran against this database. Migrations only go forward.
 
