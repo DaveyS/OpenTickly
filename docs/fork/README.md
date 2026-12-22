@@ -41,7 +41,11 @@ Hidden: Approvals, Members, Audit Log, Subscription, Goals, Import, Billable rat
 
 Clicking any duration field (manual bar, entry editor, mobile) empties it and shows the current duration as placeholder, so the cursor never lands between the zeros of `0:00:00`. Leaving it empty keeps the current duration. This changes upstream's `DurationInput.tsx` (upstream selects the text instead).
 
-### 6. Build and docs (`custom: image workflow and fork docs`, `custom: record server paths and first deploy`)
+### 6. Full project names in the list (`custom: show full project names in the timer list`)
+
+The project label in a list row may use up to 60% of the description column (at least 260px) instead of upstream's fixed 260px, so "drbrowns.nl" and "drbrowns.be" can be told apart. When a row is too narrow, the client and task are cut off before the project.
+
+### 7. Build and docs (`custom: image workflow and fork docs`, `custom: record server paths and first deploy`)
 
 `.github/workflows/custom-image.yml` builds the image on every push to `custom` and pushes it to GHCR, plus these docs.
 
@@ -66,12 +70,13 @@ These are the possible merge conflict points when rebasing. Everything else is i
 | `apps/website/src/features/tracking/ManualModeComposer.tsx` | `showClockTimes` prop: without clock times one `DatePickerButton` (`manual-date-button`) replaces the start/stop inputs, date buttons and arrow; `text-white`/`border-white` classes replaced by theme variables; `stopTime <= startTime` → `stopTime < startTime` |
 | `apps/website/src/features/tracking/DurationInput.tsx` | Focus sets the draft to `""` with `placeholder={display}`; an empty draft counts as unchanged |
 | `apps/website/src/features/tracking/TimerComposerBar.tsx` | Imports; `<TimerInputModeToggle />` before the manual composer; `ManualEntryComposer` instead of `ManualModeComposer`; `onAddTimeEntry` returns the `mutateAsync` promise |
+| `apps/website/src/features/tracking/list-view-inline-editors.tsx` | `ListRowProjectPicker` classes only: `max-w-[max(260px,60%)]` on the wrapper, `max-w-full` on the button, `shrink-[9999]` on the task and client |
 | `apps/website/src/features/tracking/ListEntryRow.tsx` | One import; the time range renders only when `SHOW_CLOCK_TIMES` is true |
 | `apps/website/src/features/tracking/store/timer-view-store.ts` | One import; `view` passes through `forkTimerView(...)` in the initial state, the stored value and `setView` |
 | `apps/website/src/pages/shell/WorkspaceTimerPage.tsx` | `ViewTabGroup`/`ViewTab` block replaced by `<ForkViewTabs ... />`; imports adjusted |
 | `apps/website/src/pages/projects/ProjectEditorDialog.tsx` | Error toast uses `projectSaveErrorMessage(...)`; import swapped |
 
-New files: everything in `apps/website/src/custom/` (`hidden-nav.ts`, `timer-view.ts`, `ForkViewTabs.tsx`, `TimerInputModeToggle.tsx`, `ManualEntryComposer.tsx`, `clock-times.ts`, `project-save-error.ts` and their tests, including `duration-input-focus.test.tsx`), `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
+New files: everything in `apps/website/src/custom/` (`hidden-nav.ts`, `timer-view.ts`, `ForkViewTabs.tsx`, `TimerInputModeToggle.tsx`, `ManualEntryComposer.tsx`, `clock-times.ts`, `project-save-error.ts` and their tests, including `duration-input-focus.test.tsx` and `list-project-label.test.tsx`), `e2e/custom-typed-duration.spec.ts`, `e2e/custom-project-name-taken.spec.ts`, `.github/workflows/custom-image.yml`, `docs/fork/*`.
 
 No upstream test file was changed. Because the desktop calendar and timesheet views are gone, upstream e2e specs that switch views fail on this branch (most of `e2e/timer-page.spec.ts`, `e2e/time-entry-editor.spec.ts` and `VAL-CROSS-001/002` in `e2e/app-shell.spec.ts`); that is expected. The fork's CI runs only `check` and the unit tests.
 

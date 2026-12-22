@@ -221,7 +221,7 @@ export function ListRowProjectPicker({
 
   return (
     <div
-      className="relative shrink-0"
+      className="relative max-w-[max(260px,60%)] shrink-0"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setOpen(false);
@@ -231,7 +231,7 @@ export function ListRowProjectPicker({
       {hasProject ? (
         <button
           aria-label={`Change project for ${entry.description?.trim() || "time entry"}`}
-          className="flex max-w-[260px] cursor-pointer items-center gap-1.5 overflow-hidden rounded-[8px] bg-[var(--track-surface-muted)] px-2.5 py-1 text-[12px] font-medium transition hover:bg-[var(--track-row-hover)]"
+          className="flex max-w-full cursor-pointer items-center gap-1.5 overflow-hidden rounded-[8px] bg-[var(--track-surface-muted)] px-2.5 py-1 text-[12px] font-medium transition hover:bg-[var(--track-row-hover)]"
           onClick={() => setOpen((prev) => !prev)}
           type="button"
         >
@@ -243,13 +243,13 @@ export function ListRowProjectPicker({
             {displayName}
           </span>
           {displayTaskName ? (
-            <span className="truncate text-[var(--track-text-muted)]">
+            <span className="shrink-[9999] truncate text-[var(--track-text-muted)]">
               <span className="mx-0.5">·</span>
               <span>{displayTaskName}</span>
             </span>
           ) : null}
           {displayClientName ? (
-            <span className="truncate text-[var(--track-text-muted)]">
+            <span className="shrink-[9999] truncate text-[var(--track-text-muted)]">
               <span className="mx-0.5">·</span>
               <span>{displayClientName}</span>
             </span>
