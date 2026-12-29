@@ -5,8 +5,8 @@ Personal fork of [CorrectRoadH/OpenTickly](https://github.com/CorrectRoadH/OpenT
 The `custom` branch is always **one upstream release tag plus our `custom:` commits on top**. It is never based on upstream `main`. Fork docs live in `docs/fork/` only, so they never conflict with upstream docs.
 
 - Image: `ghcr.io/daveys/opentickly:custom` (rollback tags: `custom-<short-sha>`)
-- Image version label: `<base tag>-custom.<short-sha>`, for example `v0.10.0-custom.ddf4fed7`
-- Base tag: `git describe --tags --abbrev=0 --match 'v*' --exclude '*-nightly*' custom` (now `v0.10.0`; before 21 Dec 2026 `v0.8.0`, kept on branch `custom-v0.8.0-backup`; before 17 Dec 2026 `v0.4.9`, kept on branch `custom-v0.4.9-backup`)
+- Image version label: `<base tag>-custom.<short-sha>`, for example `v0.10.1-custom.ddf4fed7`
+- Base tag: `git describe --tags --abbrev=0 --match 'v*' --exclude '*-nightly*' custom` (now `v0.10.1`; before 29 Dec 2026 `v0.10.0`, kept on branch `custom-v0.10.0-backup`; before 21 Dec 2026 `v0.8.0`, kept on branch `custom-v0.8.0-backup`; before 17 Dec 2026 `v0.4.9`, kept on branch `custom-v0.4.9-backup`)
 - Deploying: [DEPLOY.md](DEPLOY.md). Updating to a new upstream release: [UPDATING.md](UPDATING.md).
 
 ## What the fork changes
